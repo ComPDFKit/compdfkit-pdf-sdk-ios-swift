@@ -65,6 +65,24 @@ typedef NS_ENUM(NSInteger, CPDFSignatureWidgetDraggedType) {
 
 - (void)signWithImage:(CPDFKitPlatformImage *)image;
 
+/**
+ * Draw a handwritten (ink) appearance into the signature widget and mark it signed.
+ *
+ * This is a visual appearance only, like -signWithImage:; it does not create a digital signature
+ * and writes no signature value (/V), so other readers show an unsigned field with this appearance.
+ * -isSigned still returns YES, also after the document is saved and reopened.
+ * Unlike -signWithImage:, the strokes stay vector paths in the appearance stream.
+ *
+ * @param inkPaths The strokes. Each stroke is an array of NSValue-wrapped CGPoint in PDF page space
+ *                 (origin bottom-left, points), the same space as the widget bounds.
+ * @param lineWidth The stroke width in points. Values <= 0 use 1.
+ * @param color The stroke color, or nil for black.
+ * @return Whether the appearance was written.
+ */
+- (BOOL)signWithInkPaths:(NSArray<NSArray<NSValue *> *> *)inkPaths
+               lineWidth:(CGFloat)lineWidth
+                   color:(CPDFKitPlatformColor *)color;
+
 
 #pragma mark - Digital Signature
 

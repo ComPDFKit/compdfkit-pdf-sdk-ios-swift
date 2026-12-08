@@ -118,4 +118,12 @@ typedef NS_ENUM(NSInteger, CPDFLineStyle) {
  */
 @property (nonatomic,strong) CPDFDistanceMeasureInfo * _Nullable measureInfo;
 
+/**
+ * Method to get / set the position of the measurement label relative to the line.
+ *
+ * @discussion Only applies to distance measurements (`isMeasure` is YES) that have been added to a page.
+ * Setting CPDFMeasureLabelPositionNone is ignored.
+ */
+@property (nonatomic,assign) CPDFMeasureLabelPosition measureLabelPosition;
+
 @end

@@ -19,4 +19,26 @@
  */
 @interface CPDFResetFormAction : CPDFAction
 
+#pragma mark - Initializers
+
+/**
+ * Initializes a reset-form action.
+ *
+ * @param fields The fully qualified names of the fields to reset or keep (see flags); nil or empty means all fields.
+ * @param flags The reset-form flags (PDF specification Table 239, 1 = Include/Exclude).
+ */
+- (instancetype)initWithFields:(NSArray<NSString *> *)fields flags:(NSUInteger)flags;
+
+#pragma mark - Accessors
+
+/**
+ * The fully qualified names of the fields to reset or keep (see flags); empty means all fields.
+ */
+@property (nonatomic,copy) NSArray<NSString *> *fields;
+
+/**
+ * The reset-form flags (/Flags).
+ */
+@property (nonatomic,assign) NSUInteger flags;
+
 @end

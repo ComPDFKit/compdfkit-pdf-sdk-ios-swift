@@ -80,6 +80,31 @@ typedef NS_ENUM(NSInteger, CPDFPadesBaselineProfile) {
 /// and any timeout you would otherwise set. On iOS prefer `ltvOptions`.
 @property (nonatomic,assign) BOOL autoCollectLTVValidationInfo;
 
+/// Whether the LTA document timestamp's own certificate chain and revocation evidence
+/// are appended to the DSS after the timestamp is written. Defaults to `YES`, matching
+/// the core library. Only consulted for `LTA`.
+///
+/// Baseline-LTA needs this material in the file for the archival timestamp to validate
+/// offline. Failures are reported as `warnings` and leave the timestamped file intact.
+///
+/// @warning Like `autoCollectLTVValidationInfo`, this is synchronous HTTP performed by
+/// the core library's own client. Turn it off — together with `completesChainViaAIA` —
+/// when the device is offline or behind a network the core library cannot reach.
+@property (nonatomic,assign) BOOL autoCollectTimestampValidationInfo;
+
+/// Whether a certificate chain that does not end at a self-signed certificate is
+/// completed by downloading the issuers named in its AIA caIssuers extension.
+/// Defaults to `YES`, matching the core library.
+///
+/// Public timestamp authorities often stop their certificate set at a cross-signed
+/// intermediate; without completion, readers such as Acrobat cannot anchor the chain to
+/// a trust list and ask the user to trust it by hand. No request is made when the
+/// certificates already terminate.
+///
+/// @warning Each issuer download blocks for up to 20 seconds, with one retry, for up to
+/// four issuers. Turn this off for offline use.
+@property (nonatomic,assign) BOOL completesChainViaAIA;
+
 /// OCSP responder URLs to use when the signer certificate carries no AIA extension.
 /// Leave empty for certificates that do.
 @property (nonatomic,copy,nullable) NSArray<NSString *> *ocspURLs;
@@ -177,6 +202,13 @@ typedef NS_ENUM(NSInteger, CPDFPadesBaselineProfile) {
 /// `CPDFPadesCreateOptions`.
 @property (nonatomic,assign) BOOL autoCollectLTVValidationInfo;
 
+/// Same as `CPDFPadesCreateOptions.autoCollectTimestampValidationInfo`, applied to the
+/// appended document timestamp. Defaults to `YES`.
+@property (nonatomic,assign) BOOL autoCollectTimestampValidationInfo;
+
+/// Same as `CPDFPadesCreateOptions.completesChainViaAIA`. Defaults to `YES`.
+@property (nonatomic,assign) BOOL completesChainViaAIA;
+
 /// Whether to append a document timestamp once the DSS / VRI has been written.
 /// Defaults to `YES`.
 ///
@@ -209,7 +241,15 @@ typedef NS_ENUM(NSInteger, CPDFPadesBaselineProfile) {
 - (instancetype)init NS_UNAVAILABLE;
 + (instancetype)new NS_UNAVAILABLE;
 
+/// Whether the LTV revision (and the document timestamp, when requested) was written.
+///
+/// @warning This reports that the evidence was gathered and embedded, not that the
+/// signature is valid. Evidence that proves the signer certificate was revoked is still
+/// evidence: the call succeeds, `-[CPDFLtvService assessReadinessOfDocument:]` reports
+/// the document LTV-ready, and `validationResult` reports `Invalid`. Read
+/// `validationResult.overallStatus` for the verdict.
 @property (nonatomic,readonly) BOOL success;
+// Known issue (PSO-IF-48): when the signer certificate is revoked, prolonging does not write the revocation evidence (the OCSP "revoked" response, the leaf certificate's CRL) into the DSS, although `ltvResult` reports the document LTV-ready with revocation data. Offline validators then cannot see that the signer was revoked. Re-verify against Acrobat after the core update.
 
 @property (nonatomic,readonly,copy) NSString *inputPath;
 @property (nonatomic,readonly,copy) NSString *ltvPath;
@@ -223,6 +263,7 @@ typedef NS_ENUM(NSInteger, CPDFPadesBaselineProfile) {
 
 @property (nonatomic,readonly,copy) NSArray<CPDFValidationReportItem *> *errors;
 @property (nonatomic,readonly,copy) NSArray<CPDFValidationReportItem *> *warnings;
+// Known issue (PSO-IF-49): revocation items (for example revocation.crl.good next to revocation.ocsp.revoked) do not say which certificate they refer to, so a "CRL good" item for an intermediate CA can look like a verdict on the signer. Re-verify after the core update.
 
 @end
 

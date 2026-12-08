@@ -14,6 +14,7 @@
 #import <ComPDFKit/CPDFKitPlatform.h>
 
 @class CPDFView, CPDFDocument, CPDFPage, CPDFSelection, CPDFDestination, CPDFFreeTextAnnotation, CPDFTextWidgetAnnotation,CPDFAnnotation,CPDFFont,CPDFBorder, CPDFSquareAreaStyle;
+@class CPDFWidgetAnnotation, CPDFAction;
 
 typedef NS_ENUM(NSInteger, CEditingSelectState) {
     CEditingSelectStateEmpty = 0,
@@ -192,6 +193,13 @@ extern NSNotificationName const CPDFViewPageChangedNotification;
  */
 - (nullable UIImage *)thumbnailImageWithSize:(CGSize)thumbSize;
 
+/**
+ * Whether the image is an inline image (BI/EI in the content stream) rather than an image XObject.
+ *
+ * @discussion NO when the block is no longer being edited.
+ */
+@property (nonatomic,readonly) BOOL isInlineImage;
+
 @end
 
 #pragma mark - CPDFEditPathArea
@@ -277,6 +285,159 @@ extern NSNotificationName const CPDFViewPageChangedNotification;
 
 @end
 
+#pragma mark - Form field validation
+
+NS_ASSUME_NONNULL_BEGIN
+
+/**
+ * How a CPDFFormFieldValidationEvent was resolved.
+ */
+typedef NS_ENUM(NSInteger, CPDFFormFieldValidationResult) {
+    /** Not resolved yet. */
+    CPDFFormFieldValidationResultPending = 0,
+    /** The proposed value was written to the field. */
+    CPDFFormFieldValidationResultAccepted,
+    /** The proposed value was discarded; the field keeps its previous value and editing ended. */
+    CPDFFormFieldValidationResultRestoredPrevious,
+    /** The proposed value was not written; the field was reopened for editing with the proposed text. */
+    CPDFFormFieldValidationResultKeepEditing
+};
+
+/**
+ * A pending commit of a text form field that the app validates, see
+ * -PDFView:validateFormField:event: in CPDFViewDelegate.
+ *
+ * @discussion The event must be resolved exactly once, on any thread, by calling -accept, -rejectAndRestorePrevious or
+ * -rejectKeepEditing; the resolution is carried out on the main thread. Resolving it again is ignored (and asserts in
+ * debug builds). The event may be resolved later (asynchronously), for example after a network check; until then the
+ * field keeps showing its previous value. An event that is never resolved leaves the field value unchanged.
+ */
+@interface CPDFFormFieldValidationEvent : NSObject
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+/** The form field being committed. */
+@property (nonatomic, readonly, strong) CPDFWidgetAnnotation *widget;
+
+/** The value of the field before editing. */
+@property (nonatomic, readonly, copy) NSString *previousValue;
+
+/** The value the user entered. */
+@property (nonatomic, readonly, copy) NSString *proposedValue;
+
+/** How the event was resolved; CPDFFormFieldValidationResultPending until one of the resolving methods is called. */
+@property (nonatomic, readonly) CPDFFormFieldValidationResult result;
+
+/** Whether one of the resolving methods has been called. */
+@property (nonatomic, readonly, getter=isResolved) BOOL resolved;
+
+/** Writes the proposed value to the field and ends editing. */
+- (void)accept;
+
+/** Discards the proposed value; the field keeps its previous value and editing ends. */
+- (void)rejectAndRestorePrevious;
+
+/**
+ * Does not write the proposed value and reopens the field for editing with the proposed text, so the user can
+ * correct it. Any other form text editing that started in the meantime is committed first.
+ */
+- (void)rejectKeepEditing;
+
+@end
+
+#pragma mark - Form actions
+
+/**
+ * Kind of a form action that the app can handle, see -PDFView:handleFormAction:completion: in CPDFViewDelegate.
+ */
+typedef NS_ENUM(NSInteger, CPDFFormActionKind) {
+    /** A JavaScript action (/S /JavaScript). ComPDFKit does not run JavaScript on iOS. */
+    CPDFFormActionKindJavaScript = 0,
+    /** A submit-form action (/S /SubmitForm). */
+    CPDFFormActionKindSubmitForm,
+    /** An import-data action (/S /ImportData). */
+    CPDFFormActionKindImportData
+};
+
+/**
+ * Returned by -PDFView:handleFormAction:completion: to say whether the app takes over a form action.
+ */
+typedef NS_ENUM(NSInteger, CPDFFormActionDisposition) {
+    /** The app does not handle the action; it is skipped as before and the action chain continues. */
+    CPDFFormActionDispositionUnhandled = 0,
+    /** The app handles the action and will call exactly one method of the completion. */
+    CPDFFormActionDispositionHandled
+};
+
+/**
+ * A form action triggered by the user (for example by tapping a push button) that ComPDFKit cannot perform itself.
+ */
+@interface CPDFFormActionRequest : NSObject
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+/** The kind of the action. */
+@property (nonatomic, readonly) CPDFFormActionKind kind;
+
+/** The action itself: a CPDFJavaScriptAction, CPDFSubmitAction or CPDFImportDataAction. */
+@property (nonatomic, readonly, strong) CPDFAction *action;
+
+/** The form field whose action is performed, nil when unknown. */
+@property (nonatomic, readonly, strong, nullable) CPDFWidgetAnnotation *widget;
+
+/** The script of a JavaScript action; nil for other kinds or when the action has no script. */
+@property (nonatomic, readonly, copy, nullable) NSString *javaScript;
+
+/** The target URL of a submit-form action; nil for other kinds. */
+@property (nonatomic, readonly, copy, nullable) NSString *submitURL;
+
+/**
+ * The field names of a submit-form action (see submitFlags for include / exclude); empty means all fields.
+ * Empty for other kinds.
+ */
+@property (nonatomic, readonly, copy) NSArray<NSString *> *submitFields;
+
+/** The submit-form flags (/Flags, PDF specification Table 237); 0 for other kinds. */
+@property (nonatomic, readonly) NSUInteger submitFlags;
+
+/** The FDF file path of an import-data action; nil for other kinds. */
+@property (nonatomic, readonly, copy, nullable) NSString *importFilePath;
+
+@end
+
+/**
+ * Completion of a form action the app handles. Call exactly one method, on any thread; the action chain resumes on
+ * the main thread. Further calls are ignored (and assert in debug builds).
+ *
+ * @discussion -succeed and -skip continue with the next action of the chain (the /Next entries); -cancel and -fail
+ * stop the chain. Actions already performed are not rolled back.
+ */
+@interface CPDFFormActionCompletion : NSObject
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+/** Whether one of the completion methods has been called. */
+@property (nonatomic, readonly, getter=isFinished) BOOL finished;
+
+/** The app performed the action; the chain continues. */
+- (void)succeed;
+
+/** The app chose not to perform the action; the chain continues. */
+- (void)skip;
+
+/** The user cancelled the action; the remaining actions of the chain are not performed. */
+- (void)cancel;
+
+/** The action failed; the remaining actions of the chain are not performed. */
+- (void)fail;
+
+@end
+
+NS_ASSUME_NONNULL_END
+
 @protocol CPDFViewDelegate <NSObject>
 
 @optional
@@ -302,6 +463,34 @@ extern NSNotificationName const CPDFViewPageChangedNotification;
 - (void)PDFViewShouldBeginEditing:(CPDFView *)pdfView textView:(UITextView *)textView forTextWidget:(CPDFTextWidgetAnnotation *)textWidget;
 
 - (void)PDFViewShouldEndEditing:(CPDFView *)pdfView textView:(UITextView *)textView forTextWidget:(CPDFTextWidgetAnnotation *)textWidget;
+
+/**
+ * Called on the main thread when the user ends editing a text form field whose text was changed, before the new value
+ * is written to the field.
+ *
+ * @discussion Resolve the event exactly once with -accept, -rejectAndRestorePrevious or -rejectKeepEditing, here or
+ * later. When this method is not implemented every value is written as before. Accepting writes the value through
+ * stringValue, so the field's own format / range validation (see CPDFWidgetAnnotation) still applies. Values set by
+ * code (stringValue) do not go through this method; nor does ending an edit that did not change the text. -PDFViewShouldEndEditing:textView:forTextWidget: is called after the event is
+ * accepted or restored, not when editing is kept.
+ */
+- (void)PDFView:(CPDFView * _Nonnull)pdfView validateFormField:(CPDFWidgetAnnotation * _Nonnull)widget event:(CPDFFormFieldValidationEvent * _Nonnull)event;
+
+/**
+ * Called on the main thread for each JavaScript, submit-form or import-data action in the action chain of a tapped
+ * push button, so the app can perform it.
+ *
+ * @discussion Return CPDFFormActionDispositionHandled to take over the action and call exactly one method of
+ * completion, now or later; the following actions of the chain wait for it. Return CPDFFormActionDispositionUnhandled
+ * to skip the action as before (completion is then ignored). Go-to, URL, named and reset-form actions of the chain
+ * are performed by the view.
+ *
+ * Only when this method is implemented does the view walk the whole action chain, depth first.
+ * The button's primary action (/A) takes precedence; if absent, the view uses the MouseUp action (/AA/U).
+ * The view does not run both chains. Without this delegate method, the legacy behavior is kept:
+ * only the first primary action is performed, and only if it is a go-to, URL, named or reset-form action.
+ */
+- (CPDFFormActionDisposition)PDFView:(CPDFView * _Nonnull)pdfView handleFormAction:(CPDFFormActionRequest * _Nonnull)request completion:(CPDFFormActionCompletion * _Nonnull)completion;
 
 - (void)PDFViewPerformPencilToolHidden:(CPDFView *_Nonnull)pdfView;
 
@@ -334,6 +523,26 @@ extern NSNotificationName const CPDFViewPageChangedNotification;
 - (void)PDFEditingViewEditingAreaCreateForImage:(CPDFView * _Nonnull)pdfView CPDFEditArea:(CPDFEditArea * _Nonnull)editArea;
 
 - (void)PDFEditingViewEditingAreaSelect:(CPDFView * _Nonnull)pdfView CPDFEditArea:(CPDFEditArea * _Nonnull)editArea isSelected:(BOOL)isSelected;
+
+/**
+ * Called on the main thread when the content-editing undo stack of a page changes, so undo / redo
+ * buttons can be refreshed without polling `-canEditTextUndo` / `-canEditTextRedo`.
+ *
+ * @discussion The undo stack belongs to the page: `canUndo` / `canRedo` describe `page`, which may differ
+ * from the page the user is looking at.
+ */
+- (void)PDFViewEditingUndoStateDidChange:(CPDFView *)pdfView page:(CPDFPage *)page canUndo:(BOOL)canUndo canRedo:(BOOL)canRedo;
+
+/**
+ * Called on the main thread when content editing substitutes a font, for example because the
+ * original font is not embedded or lacks the glyphs being typed.
+ *
+ * @discussion May be called several times for one edit (once per substitution reported by the
+ * core library). The SDK shows no prompt; deciding whether and how to tell the user is up to the app.
+ * @param originalFontName The font the text asked for; nil when unknown.
+ * @param replacementFontName The font actually used; nil when unknown.
+ */
+- (void)PDFViewEditingFontDidReplace:(CPDFView *)pdfView page:(CPDFPage *)page originalFontName:(NSString *)originalFontName replacementFontName:(NSString *)replacementFontName;
 
 @end
 
@@ -654,6 +863,18 @@ NS_DEPRECATED_IOS(9_0, 16_0, "Use -setSquareAreas:style: instead");
 - (void)goToSelection:(CPDFSelection *)selection animated:(BOOL)animated;
 
 /**
+ * Goes to and highlights the previous match in a document-ordered list of search results.
+ * Pass nil for currentSelection to start at the final match. Otherwise pass the same
+ * selection instance from selections, such as the result returned by a previous call.
+ * Returns nil for an empty list, an invalid match, or at the first match without wrapping
+ * or changing the current highlight. Refresh the list after changing the document.
+ * Call on the main thread. Offscreen matches are revealed immediately; their highlight can animate.
+ */
+- (nullable CPDFSelection *)searchBackwardFromSelection:(nullable CPDFSelection *)currentSelection
+                                           inSelections:(NSArray<CPDFSelection *> *)selections
+                                               animated:(BOOL)animated;
+
+/**
  * The following calls allow you to associate a CPDFSelection with a CPDFView.
  *
  * @discussion The selection do not go away when the user clicks in the CPDFView, etc. You must explicitly remove them by passing nil to -[setHighlightedSelection:animated:].
@@ -857,6 +1078,12 @@ NS_DEPRECATED_IOS(9_0, 16_0, "Use -setSquareAreas:style: instead");
  * The selected block.
  */
 - (CPDFEditArea *)editingArea;
+
+/**
+ * Clears the current content-editing area selection without changing its contents or leaving editing mode.
+ * Call on the main thread. Does nothing if no area is selected.
+ */
+- (void)clearEditingAreaSelection;
 
 /**
  * Remove editing area.

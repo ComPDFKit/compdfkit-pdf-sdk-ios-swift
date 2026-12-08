@@ -99,6 +99,49 @@ typedef NS_ENUM(NSInteger, CPDFWatermarkHorizontalPosition) {
  */
 - (void)setImageSizeWithPercentage:(CGFloat)percentage;
 
+#if TARGET_OS_IPHONE
+/**
+ * Gets the percentage of the watermark set by -setImageSizeWithPercentage:.
+ *
+ * @discussion Range : 0~1. Only applies to image watermarks. Returns -1 when no percentage was set (the image keeps its
+ * natural size) and for text watermarks.
+ *
+ * Known core issue (PSO-IF-15): may read -1 after the document is saved and reopened.
+ */
+- (CGFloat)imageSizePercentage;
+
+/**
+ * Gets whether the text font size of the watermark is scaled automatically to the page (image watermark does not work).
+ *
+ * @discussion While this is YES, fontSize has no effect on the rendering; the size follows the page, see
+ * -setAutoSizeWithPercentage:. Always NO for image watermarks.
+ *
+ * The value is read from the saved watermark settings. Older files may not store the setting.
+ */
+- (BOOL)isAutoSize;
+
+/**
+ * Sets whether the text font size of the watermark is scaled automatically to the page.
+ *
+ * @see -isAutoSize
+ */
+- (void)setAutoSize:(BOOL)autoSize;
+
+/**
+ * Gets the font size of a text watermark as a percentage of the page, set by -setAutoSizeWithPercentage:.
+ *
+ * @discussion Range : 0~1. Returns -1 if the watermark is invalid.
+ */
+- (CGFloat)autoSizePercentage;
+
+/**
+ * Sets the font size of a text watermark as a percentage of the page (image watermark does not work).
+ *
+ * @discussion Range : 0~1. Used while -isAutoSize is YES.
+ */
+- (void)setAutoSizeWithPercentage:(CGFloat)percentage;
+#endif
+
 /**
  * Method to get / set the scale factor for the watermark.
  *

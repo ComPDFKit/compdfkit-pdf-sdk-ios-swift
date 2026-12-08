@@ -77,6 +77,8 @@
  * Note that a CPDFOutline object can have either an action or a destination, not both.
  * If the CPDFOutline object has a destination, instead of an action, action returns a CPDFGoToAction object (this is equivalent to calling destination on the CPDFOutline object).
  * For other action types, action returns the appropriate PDF Kit action type object, such as CPDFURLAction.
+ * If the action chain cannot be safely copied, the getter returns nil without changing the outline.
+ * Assigning nil leaves the outline's current action or destination unchanged.
  */
 @property (nonatomic,strong) CPDFAction *action;
 

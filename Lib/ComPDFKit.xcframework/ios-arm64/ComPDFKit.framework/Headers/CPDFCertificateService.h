@@ -52,6 +52,54 @@ NS_ASSUME_NONNULL_BEGIN
 
 #pragma mark - Chain building
 
+/// Limits for downloading missing issuers through the AIA caIssuers extension.
+///
+/// Defaults mirror the core library: 20 seconds per request, one retry, at most four
+/// issuers per chain, 1 MiB per response, environment proxy honoured.
+@interface CPDFCertificateIssuerFetchOptions : NSObject <NSCopying>
+
+/// Per-request timeout in seconds. Defaults to 20.
+@property (nonatomic,assign) NSInteger timeoutSeconds;
+
+/// Additional attempts after the first one, per URL. Defaults to 1.
+@property (nonatomic,assign) NSInteger retryCount;
+
+/// Upper bound on how many issuers one chain may download. Defaults to 4.
+@property (nonatomic,assign) NSInteger maximumIssuers;
+
+/// Largest accepted response in bytes. Defaults to 1 MiB.
+@property (nonatomic,assign) NSUInteger maximumResponseSize;
+
+/// An explicit proxy, or an empty string for none.
+@property (nonatomic,copy) NSString *proxyURLString;
+
+/// Whether the process environment proxy is used. Defaults to `YES`.
+@property (nonatomic,assign) BOOL usesEnvironmentProxy;
+
+@end
+
+/// The outcome of completing a certificate set through AIA.
+@interface CPDFCertificateIssuerFetchResult : NSObject
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+@property (nonatomic,readonly) BOOL success;
+
+/// Whether the resulting set ends at a self-signed certificate, i.e. a verifier that
+/// reads only the material carried in the document can anchor it.
+@property (nonatomic,readonly) BOOL terminatedAtSelfSigned;
+
+/// The input certificates plus every issuer that was downloaded, in DER encoding.
+@property (nonatomic,readonly,copy) NSArray<NSData *> *certificatesDER;
+
+/// How many issuers were downloaded.
+@property (nonatomic,readonly) NSInteger fetchedCount;
+
+@property (nonatomic,readonly,copy) NSArray<CPDFValidationReportItem *> *items;
+
+@end
+
 /// Everything a chain build needs, for callers that want the validation time as
 /// well as the certificates.
 @interface CPDFCertificateChainBuildInput : NSObject
@@ -76,6 +124,18 @@ NS_ASSUME_NONNULL_BEGIN
 /// Unix epoch seconds used for the certificate validity window. `0` — the
 /// default — validates against the current clock.
 @property (nonatomic,assign) long long validationTimeEpochSeconds;
+
+/// Whether issuers missing from the supplied certificates are downloaded through
+/// their AIA caIssuers URLs. Defaults to `NO`, matching the core library, which keeps
+/// the build purely local.
+///
+/// @warning Turning this on makes the build perform synchronous network I/O with
+/// the core library's own HTTP client — see `issuerFetchOptions` for the limits.
+/// Do not call from the main thread.
+@property (nonatomic,assign) BOOL fetchesMissingIssuers;
+
+/// Limits for `fetchesMissingIssuers`. Never nil; assigning nil restores the defaults.
+@property (nonatomic,copy) CPDFCertificateIssuerFetchOptions *issuerFetchOptions;
 
 @end
 
@@ -106,8 +166,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Builds an X.509 chain from a leaf certificate and a set of intermediates and
 /// trust anchors.
 ///
-/// Purely local: no network access, no revocation checking. Pair it with
-/// `CPDFRevocationService` when you need revocation status too.
+/// Local by default: no network access unless `fetchesMissingIssuers` is set or
+/// `-completeChainViaAIAForCertificatesDER:options:` is called, and no revocation
+/// checking. Pair it with `CPDFRevocationService` when you need revocation status too.
 @interface CPDFCertificateChainBuilder : NSObject
 
 /// Build a chain for `subjectCertificateDER` against `store`, validating
@@ -124,6 +185,22 @@ NS_ASSUME_NONNULL_BEGIN
 ///
 /// @return Never `nil`.
 - (CPDFCertificateChainBuildResult *)buildChainWithInput:(CPDFCertificateChainBuildInput *)input;
+
+/// Follow AIA caIssuers pointers until the certificate set ends at a self-signed
+/// certificate, and return the input plus everything downloaded.
+///
+/// Use this before embedding a chain into a document — for instance in
+/// `CPDFLtvValidationInfo` — so that readers such as Acrobat can anchor it without
+/// asking the user to trust an intermediate by hand. Every downloaded certificate must
+/// name-match and cryptographically verify the certificate that pointed at it;
+/// anything else is discarded. No request is made when the set already terminates.
+///
+/// @warning Synchronous network I/O. Do not call from the main thread.
+/// @param certificatesDER The certificates known so far, any order.
+/// @param options Limits, or nil for the defaults.
+/// @return Never `nil`.
+- (CPDFCertificateIssuerFetchResult *)completeChainViaAIAForCertificatesDER:(NSArray<NSData *> *)certificatesDER
+                                                                    options:(nullable CPDFCertificateIssuerFetchOptions *)options;
 
 @end
 

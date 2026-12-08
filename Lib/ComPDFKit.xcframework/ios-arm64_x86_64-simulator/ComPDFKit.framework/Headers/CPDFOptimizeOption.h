@@ -65,6 +65,15 @@ typedef struct _CPDFOptimizeImageOption {
     int blockSize;
 }CPDFOptimizeImageOption;
 
+/**
+ * Outcome of an in-place optimization, see -[CPDFOptimizeOption compress].
+ */
+typedef struct _CPDFOptimizeResult {
+    BOOL succeeded;            // Whether the optimization completed.
+    BOOL cancelled;            // Whether it stopped because isCanceled was set.
+    NSInteger pagesProcessed;  // Number of pages processed before it finished or stopped.
+}CPDFOptimizeResult;
+
 
 extern NSNotificationName const CPDFDocumentOptimizeProgressDidUpdateNotification;
 extern NSString * const CPDFOptimizeProgressPageIndexKey;
@@ -86,11 +95,18 @@ extern NSString * const CPDFOptimizeFlagKey;
 
 /**
  * Image Option
+ *
+ * @discussion The getter returns the option currently in effect, including the
+ * defaults applied when the receiver is created (JPEG 2000, 225 / 150 ppi, quality 40).
  */
 @property (nonatomic,readwrite) CPDFOptimizeImageOption col_imageOption;
 
 /**
- * Reserved, temporarily ineffective Image Option
+ * Image options for grayscale and monochrome images.
+ *
+ * @discussion The getters return the options currently in effect. Until set, these are
+ * the core defaults: grayscale uses the same values as color, monochrome uses
+ * JBIG2 at 450 / 300 ppi. Setting imageQuality also updates their quality.
  */
 @property (nonatomic,readwrite) CPDFOptimizeImageOption gra_imageOption;
 @property (nonatomic,readwrite) CPDFOptimizeImageOption mon_imageOption;
@@ -155,6 +171,17 @@ extern NSString * const CPDFOptimizeFlagKey;
 - (void)startCompress;
 
 /**
+ * Optimizes the document in place, like -startCompress, and reports the outcome.
+ *
+ * @discussion Use the result to tell a cancelled run (isCanceled was set while it ran)
+ * from a failed one. Follow with -saveAsCopyWithPath:
+ * to write the optimized document.
+ *
+ * @return The outcome. All fields are NO / 0 if the document is not loaded.
+ */
+- (CPDFOptimizeResult)compress;
+
+/**
  * Writes the document optimized by -startCompress to `path`. Does not reset
  * isCanceled: when it is YES (the -startCompress run was cancelled), this
  * method writes nothing and returns NO.
@@ -185,5 +212,195 @@ extern NSString * const CPDFOptimizeFlagKey;
 - (BOOL)optimizeAndSaveAsCopyWithPath:(NSString *)path
                     stepsMicroseconds:(int64_t *)stepsMicroseconds
                      saveMicroseconds:(int64_t *)saveMicroseconds;
+
+@end
+
+#pragma mark - Compress (MRC)
+
+/**
+ * Supplies the text or photo regions of one page to the MRC compressor.
+ *
+ * @param pageIndex Zero-based page index.
+ * @return The regions as NSValue-wrapped CGRects (NSRect on macOS) in PDF page coordinates, in points, with the
+ * origin at the lower-left corner of the page and y growing upwards. Return an empty array when the page has no
+ * such regions, or nil when you have no data for the page (the page is then compressed as if no provider were set).
+ * Entries that are not CGRect values, or are null, empty or non-finite, are skipped.
+ */
+typedef NSArray<NSValue *> * _Nullable (^CPDFMrcRegionProvider)(NSUInteger pageIndex);
+
+/**
+ * Mixed Raster Content (MRC) settings used by -[CPDFDocument compressToURL:params:result:error:].
+ *
+ * MRC splits full-page scanned images into a high-resolution bilevel text mask plus low-resolution
+ * background / foreground color layers, which shrinks scanned documents considerably. The core
+ * applies it page by page only where it is profitable and passes its quality checks.
+ *
+ * The default values equal the core defaults of a compress-only pass:
+ * enabled = YES, backgroundPPI = 150, foregroundPPI = 75, maskPPI = 300,
+ * backgroundQuality = 50, photoQuality = 30.
+ *
+ * @note MRC admits a document only as a whole: every page must be a scanned image, optionally with
+ * invisible OCR text. Native and mixed documents (for example a born-digital cover page in front of
+ * scans) skip MRC and get ordinary image compression, so the output equals the one with MRC disabled
+ * and visible text is not affected. For admitted scanned documents the core also hollows the glyph
+ * programs of embedded TrueType fonts (their only text is invisible OCR text); the extracted text
+ * stays intact. Keeping MRC enabled is safe for any input.
+ */
+@interface CPDFMrcOptions : NSObject <NSCopying>
+
+/**
+ * Whether MRC layer separation is applied to full-page scanned images. Default YES.
+ *
+ * Only scanned documents are affected; see the class note.
+ */
+@property (nonatomic,assign) BOOL enabled;
+
+/**
+ * Resolution (ppi) of the background color layer. Must be greater than 0. Default 150.
+ */
+@property (nonatomic,assign) NSUInteger backgroundPPI;
+
+/**
+ * Resolution (ppi) of the foreground color layer. Must be greater than 0. Default 75.
+ */
+@property (nonatomic,assign) NSUInteger foregroundPPI;
+
+/**
+ * Upper resolution (ppi) of the bilevel text mask. The mask keeps the source resolution capped at
+ * this value and is never upsampled. Must be greater than 0. Default 300.
+ */
+@property (nonatomic,assign) NSUInteger maskPPI;
+
+/**
+ * Quality score of the color layers, 1...100. Default 50.
+ */
+@property (nonatomic,assign) float backgroundQuality;
+
+/**
+ * JPEG quality of the continuous-tone (photo) regions extracted from a page, 0...100.
+ * 0 means "use the quality of the image options of the image's category". Default 30.
+ */
+@property (nonatomic,assign) float photoQuality;
+
+/**
+ * Text regions found by the host's own OCR or layout analysis. Default nil.
+ *
+ * The boxes become a spatial prior for the text mask: they tell the segmenter where to look, while the pixels
+ * still decide what is text. The built-in text detection never runs, so no recognition model is needed.
+ * The core validates each page's set: boxes are clipped to the page or dropped, and a set covering more than 60%
+ * of the page or holding more than 1000 boxes is rejected as a whole (the page then runs without a prior).
+ *
+ * The core only asks for pages it treats as MRC candidates (full-page scanned images), so a document without
+ * such pages never calls the block.
+ *
+ * @warning The block runs synchronously inside -[CPDFDocument compressToURL:params:result:error:], on the core's
+ * compression threads, which may include the thread that called compressToURL (for example the main thread).
+ * It may run concurrently for different pages and more than once for the same page. It must be thread-safe,
+ * return the same answer for the same page, and be fast. It must not call any ComPDFKit API (on any
+ * document): compressToURL holds the SDK's engine lock while the core calls the block, so an SDK call from
+ * a core worker thread waits forever. It must not synchronously wait for the calling thread or the main
+ * queue either (that deadlocks).
+ * The block is copied and kept alive until compressToURL returns.
+ */
+@property (nonatomic,copy) CPDFMrcRegionProvider _Nullable textRegionProvider;
+
+/**
+ * Photo (continuous-tone) regions found by the host's own layout analysis. Default nil.
+ *
+ * The boxes are authoritative: their content goes to the photo layer. At most 16 boxes per page are used,
+ * largest by area first. Same threading rules and coordinate space as textRegionProvider.
+ */
+@property (nonatomic,copy) CPDFMrcRegionProvider _Nullable photoRegionProvider;
+
+@end
+
+/**
+ * Parameters of -[CPDFDocument compressToURL:params:result:error:].
+ *
+ * -init (and +defaultParams) returns the core defaults of a compress-only pass:
+ * - colorImageOption / grayImageOption: {uperPpi 225, targetPpi 150, CPDFCOMP_ALG_JPEG2000, quality 45, blockSize 256}
+ * - monoImageOption: {uperPpi 450, targetPpi 300, CPDFCOMP_ALG_JBIG2, quality 40, blockSize 256}
+ * - mrcOptions: see CPDFMrcOptions (enabled by default)
+ * - packObjectStreams, flateUncompressedStreams, keepOriginalWhenLarger: YES
+ *
+ * Images whose resolution exceeds uperPpi are downsampled to targetPpi and recompressed with
+ * compAlg at quality (0...100). blockSize is used by the JPEG 2000 encoder.
+ */
+@interface CPDFCompressParams : NSObject <NSCopying>
+
+/**
+ * Returns a new instance with the default values (same as -init).
+ */
++ (instancetype)defaultParams;
+
+/**
+ * Image options for color images.
+ */
+@property (nonatomic,assign) CPDFOptimizeImageOption colorImageOption;
+
+/**
+ * Image options for grayscale images.
+ */
+@property (nonatomic,assign) CPDFOptimizeImageOption grayImageOption;
+
+/**
+ * Image options for monochrome (bilevel) images.
+ */
+@property (nonatomic,assign) CPDFOptimizeImageOption monoImageOption;
+
+/**
+ * MRC settings. Setting nil restores the default CPDFMrcOptions. The value is copied.
+ *
+ * MRC is enabled by default and only applies to fully scanned documents; see CPDFMrcOptions.
+ */
+@property (nonatomic,copy) CPDFMrcOptions *mrcOptions;
+
+/**
+ * Whether top-level objects are packed into object streams. Default YES.
+ */
+@property (nonatomic,assign) BOOL packObjectStreams;
+
+/**
+ * Whether uncompressed streams are compressed with Flate. Default YES.
+ */
+@property (nonatomic,assign) BOOL flateUncompressedStreams;
+
+/**
+ * When the compressed output is not smaller than its input, write the input instead. Default YES.
+ *
+ * -[CPDFDocument compressToURL:params:result:error:] compresses a full save of the document's current
+ * content (unsaved changes included), so that full save is the input compared and written here, not
+ * the file the document was opened from. Whether it happened is reported by CPDFCompressResult.keptOriginal.
+ */
+@property (nonatomic,assign) BOOL keepOriginalWhenLarger;
+
+@end
+
+/**
+ * Outcome details of -[CPDFDocument compressToURL:params:result:error:].
+ */
+@interface CPDFCompressResult : NSObject
+
+/**
+ * Number of pages processed by the compressor.
+ */
+@property (nonatomic,readonly) NSInteger pagesProcessed;
+
+/**
+ * YES if the output is a byte copy of the compressor input because the compressed output was not
+ * smaller (see CPDFCompressParams.keepOriginalWhenLarger).
+ */
+@property (nonatomic,readonly) BOOL keptOriginal;
+
+/**
+ * YES if some internal MRC tuning settings were invalid and the core used its defaults instead.
+ */
+@property (nonatomic,readonly) BOOL mrcOptionsAdjusted;
+
+/**
+ * YES if the core reported the operation as cancelled. The compress entry point offers no way to
+ * cancel, so this is normally NO.
+ */
+@property (nonatomic,readonly) BOOL cancelled;
 
 @end

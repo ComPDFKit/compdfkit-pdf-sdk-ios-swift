@@ -16,6 +16,23 @@
 @class CPDFPage;
 
 /**
+ * The state of a content-editing search result, captured when the search ran.
+ * Read it from the editSearchStatus property of a search result selection.
+ */
+typedef NS_ENUM(NSInteger, CPDFEditSearchResultStatus) {
+    /** The result can be replaced. */
+    CPDFEditSearchResultStatusReplaceable = 0,
+    /** The result cannot be mapped back to editable text and cannot be replaced. */
+    CPDFEditSearchResultStatusUnmappable,
+    /** The editable text no longer matches the searched text. */
+    CPDFEditSearchResultStatusTextMismatch,
+    /** The result has already been replaced. */
+    CPDFEditSearchResultStatusConsumed,
+    /** The page text changed after the search ran; search again. */
+    CPDFEditSearchResultStatusStale
+};
+
+/**
  * A CPDFSelection object identifies a contiguous or noncontiguous selection of text in a PDF document.
  */
 @interface CPDFSelection : NSObject
@@ -73,5 +90,26 @@
  * @discussion Default is a light blue color.
  */
 @property (nonatomic,strong) CPDFKitPlatformColor * _Nullable selectionColor;
+
+/**
+ * The state of this result when it was found by a content-editing search.
+ *
+ * @discussion Only meaningful for selections returned by the content-editing search methods of CPDFDocument
+ * (for example findEditAllPageString:withOptions: and startFindEditTextFromPage:withString:options:).
+ * The value is a snapshot taken when the search ran: undo, redo, any edit of the page or a new search on the page
+ * make the result outdated, and the replace methods then search the page again.
+ * For any other selection the value is CPDFEditSearchResultStatusUnmappable.
+ *
+ * @see CPDFEditSearchResultStatus
+ */
+@property (nonatomic,readonly) CPDFEditSearchResultStatus editSearchStatus;
+
+/**
+ * Whether this content-editing search result could be replaced when the search ran.
+ *
+ * @discussion YES only for a content-editing search result whose editSearchStatus is CPDFEditSearchResultStatusReplaceable.
+ * replaceAllEditTextWithString:toReplaceString: skips results that are not replaceable.
+ */
+@property (nonatomic,readonly) BOOL isReplaceable;
 
 @end

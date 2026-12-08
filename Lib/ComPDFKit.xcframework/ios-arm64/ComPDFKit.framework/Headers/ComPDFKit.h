@@ -15,6 +15,7 @@
 #import <ComPDFKit/CPDFKitConfig.h>
 
 #import <ComPDFKit/CPDFDocument.h>
+#import <ComPDFKit/CPDFLayer.h>
 #import <ComPDFKit/CPDFOptimizeOption.h>
 #import <ComPDFKit/CPDFBookmark.h>
 #import <ComPDFKit/CPDFOutline.h>
@@ -36,8 +37,14 @@
 #import <ComPDFKit/CPDFURLAction.h>
 #import <ComPDFKit/CPDFNamedAction.h>
 #import <ComPDFKit/CPDFResetFormAction.h>
+#import <ComPDFKit/CPDFSubmitAction.h>
+#import <ComPDFKit/CPDFJavaScriptAction.h>
+#import <ComPDFKit/CPDFHideAction.h>
+#import <ComPDFKit/CPDFLaunchAction.h>
+#import <ComPDFKit/CPDFImportDataAction.h>
 
 #import <ComPDFKit/CPDFPage.h>
+#import <ComPDFKit/CPDFProgressiveRenderSession.h>
 #import <ComPDFKit/CPDFSelection.h>
 
 #import <ComPDFKit/CPDFBorder.h>
@@ -72,6 +79,7 @@
 #import <ComPDFKit/CPDFChoiceWidgetAnnotation.h>
 #import <ComPDFKit/CPDFTextWidgetAnnotation.h>
 #import <ComPDFKit/CPDFSignatureWidgetAnnotation.h>
+#import <ComPDFKit/CPDFQRCodeWidgetAnnotation.h>
 #import <ComPDFKit/CPDFSignatureValidation.h>
 #import <ComPDFKit/CPDFSignExternal.h>
 #import <ComPDFKit/CPDFSignatureWorkflow.h>
@@ -79,6 +87,10 @@
 #import <ComPDFKit/CPDFAnnotation+Utilities.h>
 
 #import <ComPDFKit/CPDFView.h>
+#import <ComPDFKit/CPDFView+Editing.h>
+#import <ComPDFKit/CPDFCompareOverlay.h>
+#import <ComPDFKit/CPDFCompareContent.h>
+#import <ComPDFKit/CPDFCompareResults.h>
 
 #import <ComPDFKit/CPDFDocumentMemoryDistribution.h>
 #import <ComPDFKit/CPDFFont.h>

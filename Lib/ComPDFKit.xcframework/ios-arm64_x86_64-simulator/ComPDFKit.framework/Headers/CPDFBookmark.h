@@ -24,9 +24,11 @@
 @property (nonatomic,readonly) CPDFDocument *document;
 
 /**
- * Returns the page index that the bookmark refers to.
+ * Method to get / set the page index that the bookmark refers to.
+ *
+ * @discussion Setting an index outside [0, pageCount) is ignored. Returns -1 when the bookmark is not associated with a document.
  */
-@property (nonatomic,readonly) NSInteger pageIndex;
+@property (nonatomic,assign) NSInteger pageIndex;
 
 /**
  * Method to get / set the label for the bookmark.

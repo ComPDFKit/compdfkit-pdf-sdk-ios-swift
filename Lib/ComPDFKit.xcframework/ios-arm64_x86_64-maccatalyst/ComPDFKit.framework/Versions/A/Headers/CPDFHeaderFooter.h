@@ -30,6 +30,13 @@
 @property (nonatomic,assign) CPDFKitPlatformEdgeInsets margin;
 
 /**
+ * Method to get / set the page number offset of the header & footer.
+ *
+ * @discussion The offset is applied to the page number generated for the page number placeholder in the text, which allows the numbering to start from a value other than the first page. Call -update to apply the change.
+ */
+@property (nonatomic,assign) NSInteger pageOffset;
+
+/**
  * Method to check whether the document has a header & footer..
  */
 @property (nonatomic,assign) BOOL hasHeaderFooter;
@@ -84,3 +91,27 @@
 - (BOOL)clear;
 
 @end
+
+#if TARGET_OS_IPHONE
+
+// returns_nonnull instead of a nullability keyword: this header has no nullability annotations, and a single
+// keyword would make clang require one on every pointer in the file (-Wnullability-completeness).
+@interface CPDFHeaderFooter (TextRects)
+
+/**
+ * Returns the rectangles of the header & footer texts on a page.
+ *
+ * @discussion Each entry is an NSValue wrapping a CGRect in page space (PDF user space, origin at the bottom-left of
+ * the page). Only positions with text are included, in position order (index 0 to 5 as used by -setText:atIndex:),
+ * so the array index is not the position index when some positions are empty. The rectangles are computed from the
+ * current settings, so they reflect changes not yet applied with -update. Returns an empty array when no position
+ * has text or the page index is out of range.
+ *
+ * C++: pso::pdf::HeaderFooter::GetTextRect(int, std::vector<float>&) (pso/pdf/headerfooter.h:114).
+ * @param pageIndex The zero-based page index.
+ */
+- (NSArray<NSValue *> *)textRectsAtPageIndex:(NSUInteger)pageIndex __attribute__((returns_nonnull));
+
+@end
+
+#endif

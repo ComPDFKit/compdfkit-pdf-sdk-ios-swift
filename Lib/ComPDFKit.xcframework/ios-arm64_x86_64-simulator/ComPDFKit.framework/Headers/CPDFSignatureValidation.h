@@ -168,6 +168,7 @@ typedef NS_ENUM(NSInteger, CPDFWeakAlgorithmAction) {
 /// Whether an expired signing certificate is acceptable when no trusted timestamp
 /// is available. Defaults to `NO`.
 @property (nonatomic,assign) BOOL allowsExpiredWithoutTrustedTimestamp;
+// Known issue (PSO-IF-47): this property currently has no effect. Without a trusted timestamp the core validates the certificate at the PKCS#7 signing time claimed by the signer, so an expired signing certificate is not reported as expired whatever the value. Re-verify against Acrobat after the core update.
 
 /// Dotted OIDs of the only signature algorithms accepted. When non-empty, anything
 /// outside the list is rejected. `nil` or empty imposes no allow-list.

@@ -215,9 +215,16 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Whether revocation evidence is both present and validated. Present-but-unvalidated
 /// evidence reports `NO`.
+///
+/// @note "Validated" means the OCSP response or CRL itself verified, not that it says
+/// the certificate is good: evidence of a revoked certificate also reports `YES`.
 @property (nonatomic,readonly) BOOL hasRevocation;
 
 /// Whether every signature in the document has complete LTV material.
+///
+/// @note This is about the material, not the verdict. A revoked signer with embedded
+/// revocation evidence is LTV-ready and still fails validation — use
+/// `CPDFSignatureWorkflow` for the verdict.
 @property (nonatomic,readonly) BOOL ltvReady;
 
 /// A short human-readable classification, e.g. `PAdES-LT-candidate`. May be empty.
@@ -250,7 +257,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// LTV is what lets a signature still verify after its certificate has expired: the
 /// certificate chain and the revocation evidence that was valid at signing time are
 /// stored in the document itself. This class provides read-only access to that
-/// material.
+/// material, and on iOS `-addDSSToDocument:options:` also writes material you already
+/// hold into the open document.
 ///
 /// ## Where this fits
 ///
@@ -317,6 +325,36 @@ NS_ASSUME_NONNULL_BEGIN
 /// what is absent. Report that rather than a bare failure — it is what tells a caller
 /// whether to fetch fresh revocation evidence or to re-sign.
 - (CPDFLtvReadinessResult *)assessReadinessOfDocument:(CPDFDocument *)document;
+
+#if TARGET_OS_IPHONE
+/// Write caller-supplied validation material (certificates, OCSP responses, CRLs) into
+/// the document's DSS / VRI dictionaries.
+///
+/// Nothing is fetched: only the bytes in `options` are written. Use this when you
+/// already hold the material, for example from `CPDFRevocationService`; to collect it
+/// over the network use `-[CPDFPadesSigner prolongLTVFromPath:ltvPath:ltaPath:options:]`.
+///
+/// @warning This modifies the open document **in memory only**; nothing is written to
+/// disk. Save the document afterwards with `-[CPDFDocument writeToURL:isSaveFontSubset:]`.
+/// For a document that carries a completed signature and was opened from a file that
+/// still exists, that method saves incrementally: the bytes the document was opened from
+/// are kept and the DSS is appended, so the existing signatures stay valid. Saves that
+/// rewrite the whole file — for example `-writeToURL:withOptions:isSaveFontSubset:` with
+/// security options, or a document opened from memory — invalidate the existing
+/// signature byte ranges.
+///
+/// On success the document is marked as modified (`-[CPDFDocument isModified]`).
+///
+/// @note `certificatesAdded` / `crlsAdded` in the result are not deduplicated — calling
+/// this repeatedly with the same material grows the document. See `CPDFLtvAddResult`.
+///
+/// @param document The open document to modify.
+/// @param options The material to write, one `CPDFLtvValidationInfo` per signature.
+/// @return The result. `success` is NO, with an error item, when the license does not
+/// allow digital signatures, `document` or `options` is missing, or an entry is invalid.
+- (CPDFLtvAddResult *)addDSSToDocument:(CPDFDocument *)document
+                               options:(CPDFLtvAddOptions *)options;
+#endif
 
 @end
 

@@ -47,6 +47,10 @@ typedef NS_ENUM(NSInteger, CPDFKitFeatureType) {
     CPDFKitFeatureConversionAllowsEditShading,
     CPDFKitFeatureConversionAllowsEditForm,
     CPDFKitFeatureConversionCompressFile,
+    CPDFKitFeatureMeasure,
+    CPDFKitFeatureLayer,
+    CPDFKitFeatureSeparation,
+    CPDFKitFeatureFormRecognize,
 
 };
 
@@ -129,6 +133,22 @@ typedef void (^CPDFLicenseCompletionHandler)(CPDFKitOnlineLicenseCode code, NSSt
  * The internal build number. Increments with every version.
  */
 @property(atomic,readonly) NSUInteger buildNumber;
+
+/**
+ * The version of the core PDF engine linked into this framework, as reported by the engine.
+ *
+ * @discussion Intended for diagnostics, e.g. an About screen or a bug report. It is independent of
+ * versionNumber, which is the ComPDFKit framework version.
+ */
+@property(atomic,readonly) NSString *coreVersionString;
+
+/**
+ * The CPU rendering backend the core PDF engine uses by default, e.g. "skia_raster" or "agg".
+ *
+ * @discussion Intended for diagnostics. It does not say whether an individual render used the GPU.
+ * Empty until a license has been verified.
+ */
+@property(atomic,readonly) NSString *rendererBackend;
 
 /**
  * Whether to allow to use specified features.

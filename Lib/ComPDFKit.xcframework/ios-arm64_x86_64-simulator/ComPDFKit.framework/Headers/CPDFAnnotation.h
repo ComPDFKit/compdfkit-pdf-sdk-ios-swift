@@ -13,6 +13,7 @@
 #import <ComPDFKit/CPDFKitPlatform.h>
 #import <ComPDFKit/CPDFPage.h>
 #import <ComPDFKit/CPDFBorder.h>
+#import <ComPDFKit/CPDFMeasureInfo.h>
 
 @class CPDFAngleMeasureInfo;
 @class CPDFCountMeasureInfo;
@@ -279,6 +280,37 @@ typedef NS_OPTIONS(NSInteger, CPDFAnnotationFlags) {
 - (void)setUserName:(NSString *)userName;
 
 /**
+ * Returns the unique name of the annotation (the /NM entry).
+ *
+ * @discussion The name identifies the annotation within its page; XFDF import/export and reply chains (/IRT) rely on it.
+ * Returns nil when the annotation has no name. Passing nil to the setter writes an empty name.
+ */
+- (NSString *_Nullable)annotationName;
+- (void)setAnnotationName:(NSString *_Nullable)annotationName;
+
+/**
+ * Returns whether the annotation is initially displayed open (the /Open entry).
+ *
+ * @discussion Applies to Text and Popup annotations. For a Text annotation whose pop-up window is a separate Popup annotation (as Acrobat writes it), the Popup's /Open is read and kept in step. The value is stored in the document; the SDK does not open or close any window by itself.
+ */
+- (BOOL)isOpen;
+- (void)setOpen:(BOOL)open;
+
+/**
+ * For a reply annotation, returns the unique name (/NM) of the annotation it replies to.
+ *
+ * @discussion Returns nil when the annotation is not a reply or the name cannot be determined.
+ */
+- (NSString *_Nullable)mainAnnotationName;
+
+/**
+ * For a reply annotation, returns whether the annotation it replies to still exists on the page.
+ *
+ * @discussion Returns NO for orphaned replies whose main annotation was removed, and for annotations that are not replies.
+ */
+- (BOOL)hasMainAnnotation;
+
+/**
  * * Returns the image of the annotation.
 */
 - (CPDFKitPlatformImage *_Nonnull)anntationImage;
@@ -445,6 +477,7 @@ typedef NS_OPTIONS(NSInteger, CPDFAnnotationFlags) {
  * @discussion Count measurement requires a document for initialization.
  */
 - (void)setCountMeasureInfo:(CPDFCountMeasureInfo *_Nonnull)measureInfo document:(CPDFDocument *_Nonnull)document;
+/** Returns the count settings of a saved count marker or nil for an unmeasured annotation. */
 - (CPDFCountMeasureInfo *_Nullable)countMeasureInfo;
 
 /**
@@ -452,6 +485,43 @@ typedef NS_OPTIONS(NSInteger, CPDFAnnotationFlags) {
  */
 - (void)setAngleMeasureInfo:(CPDFAngleMeasureInfo *_Nonnull)measureInfo;
 - (CPDFAngleMeasureInfo *_Nullable)angleMeasureInfo;
+
+/**
+ * Returns the raw (unformatted) measurement result of the annotation for one caption type.
+ *
+ * @param captionType A single caption type: CPDFCaptionTypeLength (distance / perimeter), CPDFCaptionTypeArea,
+ * CPDFCaptionTypeAngle or CPDFCaptionTypeCount. Combinations are not accepted. On iOS, arc measurements
+ * (CPDFInkAnnotation) provide CPDFCaptionTypeArcLength, CPDFCaptionTypeRadius, CPDFCaptionTypeDiameter and
+ * CPDFCaptionTypeAngle (the central angle in degrees).
+ * @return The value as a number, in the same scale and unit as the measurement label text (`formatValue`),
+ * without rounding to the display precision. NAN when the annotation has no measurement, or the
+ * measurement does not provide this caption type.
+ *
+ * @discussion Use it to sum or export measurement values instead of parsing the label text.
+ */
+- (double)measurementResultWithCaptionType:(CPDFCaptionType)captionType;
+
+/**
+ * Method to get / set the label of a measurement annotation, e.g. "Wall A".
+ *
+ * @discussion The label is stored with the measurement and shown together with the measurement result.
+ * Setting nil or an empty string removes the label. Returns NO when the annotation has no measurement,
+ * or has not been added to a page.
+ */
+- (NSString *_Nullable)measurementLabel;
+// Known issue (PSO-IF-58): after the document is saved and reopened, measurementLabel returns nil; the label is only kept as the first line of the annotation contents. Setting the label writes the contents and appearance correctly (verified in Acrobat); setting it also rewrites existing contents into the core's format (e.g. "2.78 ft" -> "Label\nL = 2.78 ft"). Re-verify readback after the core update.
+- (BOOL)setMeasurementLabel:(NSString *_Nullable)measurementLabel;
+
+#if TARGET_OS_IPHONE
+/**
+ * The measurement types the annotation can carry, as NSNumber-wrapped CPDFMeasureType values.
+ *
+ * @discussion Depends on the annotation type only, not on whether a measurement is applied: for example a line
+ * annotation supports CPDFMeasureTypeDistance and an ink annotation CPDFMeasureTypeArc. Returns an empty array
+ * for annotation types without measurement support, or when the annotation is not backed by a PDF annotation.
+ */
+@property (nonatomic, readonly, nonnull) NSArray<NSNumber *> *supportedMeasureTypes;
+#endif
 
 /**
  * Initializes the ruler snapping snapshot for a given page.

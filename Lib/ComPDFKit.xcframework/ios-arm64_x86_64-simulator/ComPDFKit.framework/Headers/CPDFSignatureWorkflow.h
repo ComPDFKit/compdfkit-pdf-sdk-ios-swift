@@ -11,6 +11,8 @@
 //
 
 #import <ComPDFKit/CPDFKitPlatform.h>
+#import <ComPDFKit/CPDFDocument.h>
+#import <ComPDFKit/CPDFSignature.h>
 #import <ComPDFKit/CPDFTSAClient.h>
 #import <ComPDFKit/CPDFSignExternal.h>
 #import <ComPDFKit/CPDFSignatureValidation.h>
@@ -66,6 +68,16 @@ typedef NS_ENUM(NSInteger, CPDFSignatureProfile) {
 /// @param timestampServerURL The TSA endpoint. Prefer `tsaClient` when you need
 /// authentication, a proxy, or control over the transport — see its documentation.
 + (instancetype)identityWithPKCS12Path:(NSString *)path
+                              password:(nullable NSString *)password
+                    timestampServerURL:(nullable NSString *)timestampServerURL;
+
+/// A signer backed by an in-memory PKCS#12 bundle, for example one exported from the
+/// keychain or received over the network, so the key never has to be written to disk.
+///
+/// @param data The PKCS#12 bytes. Copied; the identity keeps them for as long as it lives.
+/// @param password The bundle password, or nil when it has none.
+/// @param timestampServerURL As for the path-based factory. May be nil.
++ (instancetype)identityWithPKCS12Data:(NSData *)data
                               password:(nullable NSString *)password
                     timestampServerURL:(nullable NSString *)timestampServerURL;
 
@@ -140,9 +152,23 @@ typedef NS_ENUM(NSInteger, CPDFSignatureProfile) {
 /// `-[CPDFSignatureWidgetAnnotation signAppearanceConfig:]` works unchanged.
 ///
 /// @note The content type is derived from what you actually set — text, image, or
-/// both. Ink paths, font size, and rotation are not exposed here; a signature that
-/// needs them must go through `CPDFSignatureWidgetAnnotation`.
+/// both, or ink when `inkPaths` is set. Ink lives on the properties below rather than
+/// on `CPDFSignatureConfig`, which the widget path shares.
 @property (nonatomic,strong,nullable) CPDFSignatureConfig *appearance;
+
+/// The signer name drawn in the appearance. Nil lets the core library take it from the
+/// signing certificate.
+@property (nonatomic,copy,nullable) NSString *appearanceSignerName;
+
+/// Handwritten strokes for an ink appearance. Each stroke is an array of NSValue-wrapped
+/// `CGPoint`s in PDF page space, the same space as `bounds`.
+///
+/// @note When non-empty the appearance is an ink appearance and `appearance`'s text and
+/// images are not drawn.
+@property (nonatomic,copy,nullable) NSArray<NSArray<NSValue *> *> *inkPaths;
+
+/// Stroke width for `inkPaths`, in points. Defaults to 1.
+@property (nonatomic,assign) CGFloat inkWidth;
 
 /// A timestamp client for the signature timestamp of a PAdES-T signature.
 ///
@@ -201,6 +227,10 @@ typedef NS_ENUM(NSInteger, CPDFSignatureProfile) {
 /// Non-fatal findings — a weak algorithm that policy only warns about, an
 /// unreachable revocation responder.
 @property (nonatomic,readonly,copy) NSArray<CPDFValidationReportItem *> *warnings;
+
+/// The signed PDF, for `-signDocumentData:options:`. Nil for the path-based calls, and
+/// whenever `success` is `NO`.
+@property (nonatomic,readonly,copy,nullable) NSData *outputData;
 
 @end
 
@@ -431,6 +461,21 @@ typedef NS_ENUM(NSInteger, CPDFSignatureProfile) {
                                                options:(CPDFSignatureCreateOptions *)options
                                              container:(id<CPDFSignContainer>)container;
 
+/// Sign the document entirely in memory: the source bytes come from `documentData` and
+/// the signed PDF is returned in `CPDFSignatureCreateResult.outputData`. Nothing is read
+/// from or written to disk, so this also works for a document that is not file-backed.
+///
+/// Visible appearances that use a configured image or logo (even with logo drawing
+/// disabled) fail with `input.workflow.appearance_requires_file`. Remove the images
+/// or use `-signToPath:options:`. Images ignored by an invisible or ink appearance
+/// do not trigger this error.
+///
+/// @param documentData The exact bytes the bound document was loaded from. Passing any
+/// other bytes produces a signature over the wrong revision.
+/// @param options As for `-signToPath:options:`; `signer` is required.
+- (CPDFSignatureCreateResult *)signDocumentData:(NSData *)documentData
+                                        options:(CPDFSignatureCreateOptions *)options;
+
 #pragma mark Two-phase signing
 
 /// Write a PDF with a real ByteRange and an empty `/Contents` placeholder.
@@ -473,6 +518,39 @@ typedef NS_ENUM(NSInteger, CPDFSignatureProfile) {
 /// @note Because the bytes are read from disk, this reports on what was last saved.
 /// A document with unsaved edits validates as its saved form.
 - (CPDFSignatureWorkflowValidationResult *)validateDocumentWithOptions:(nullable CPDFSignatureWorkflowValidationOptions *)options;
+
+/// Validate the signatures of the open document against in-memory bytes.
+///
+/// Use this when the document was opened from memory, or to validate exactly the bytes you
+/// hold rather than whatever is on disk.
+///
+/// @param documentData The exact bytes the bound document was loaded from.
+- (CPDFSignatureWorkflowValidationResult *)validateDocumentData:(NSData *)documentData
+                                                        options:(nullable CPDFSignatureWorkflowValidationOptions *)options;
+
+/// Validate one signature and get its report — the per-signature panel of a viewer.
+///
+/// The bytes come from `document.documentURL`, as for `-validateDocumentWithOptions:`.
+///
+/// @param signature A signature of the bound document, e.g. from `-[CPDFDocument signatures]`.
+/// @param signer The signer to report on, or nil for the signature's first signer.
+/// @param options Which checks to run. Nil uses the defaults.
+/// @return Never nil. Unusable input comes back as an `Invalid` report carrying an
+/// `input.*` item.
+///
+/// @note With `checksRevocation` off the call is local and is serialised with other
+/// engine work; with it on, the OCSP / CRL fetches run on the calling thread.
+- (CPDFSignatureValidationReport *)validateSignature:(CPDFSignature *)signature
+                                              signer:(nullable CPDFSigner *)signer
+                                             options:(nullable CPDFSignatureValidationOptions *)options;
+
+/// As above, against in-memory bytes.
+///
+/// @param documentData The exact bytes the bound document was loaded from.
+- (CPDFSignatureValidationReport *)validateSignature:(CPDFSignature *)signature
+                                              signer:(nullable CPDFSigner *)signer
+                                        documentData:(NSData *)documentData
+                                             options:(nullable CPDFSignatureValidationOptions *)options;
 
 @end
 

@@ -20,7 +20,11 @@ typedef NS_ENUM(NSInteger, CPDFMeasureType) {
     CPDFMeasureTypePerimeter,
     CPDFMeasureTypeArea,
     CPDFMeasureTypeAngle,
-    CPDFMeasureTypeCount
+    CPDFMeasureTypeCount,
+#if TARGET_OS_IPHONE
+    /** Arc measurement: the length of a circular arc drawn by an ink annotation (see CPDFInkAnnotation). */
+    CPDFMeasureTypeArc
+#endif
 };
 
 typedef NS_OPTIONS(NSInteger, CPDFCaptionType) {
@@ -30,7 +34,24 @@ typedef NS_OPTIONS(NSInteger, CPDFCaptionType) {
     CPDFCaptionTypeRadius,
     CPDFCaptionTypeDiameter,
     CPDFCaptionTypeAngle,
-    CPDFCaptionTypeCount
+    CPDFCaptionTypeCount,
+#if TARGET_OS_IPHONE
+    /** Length of an arc (arc measurement). */
+    CPDFCaptionTypeArcLength
+#endif
+};
+
+/**
+ * Position of the label of a distance measurement relative to the measurement line
+ * (the caption position `/CP` of the line annotation).
+ */
+typedef NS_ENUM(NSInteger, CPDFMeasureLabelPosition) {
+    /** Not specified in the annotation; PDF viewers then place the label inside the line. */
+    CPDFMeasureLabelPositionNone = 0,
+    /** Above the line (Acrobat: label on top of the line, `/CP /Top`). */
+    CPDFMeasureLabelPositionTop,
+    /** Inside the line (Acrobat: label inline, `/CP /Inline`). */
+    CPDFMeasureLabelPositionInside
 };
 
 @interface CPDFMeasureConstants : NSObject
@@ -80,7 +101,7 @@ typedef NS_OPTIONS(NSInteger, CPDFCaptionType) {
 /**
  *  Setting the unit in the measurement property value
  */
-@property (nonatomic,assign) NSString *unit;
+@property (nonatomic,strong) NSString *unit;
 /**
  *  Setting the decimal symbol in the measurement property value
  */

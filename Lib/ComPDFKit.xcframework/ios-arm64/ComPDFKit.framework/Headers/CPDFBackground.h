@@ -18,6 +18,18 @@ typedef NS_ENUM(NSInteger, CPDFBackgroundType) {
 };
 
 /**
+ * The scale mode used to place an image background on the page.
+ */
+typedef NS_ENUM(NSInteger, CPDFBackgroundImageScaleType) {
+    /** Scales the image to fit the page. */
+    CPDFBackgroundImageScaleTypeFitPage = 0,
+    /** Keeps the original size of the image. */
+    CPDFBackgroundImageScaleTypeOriginalSize,
+    /** Tiles the image across the page. */
+    CPDFBackgroundImageScaleTypeTile
+};
+
+/**
  * Adds and removes the background.
  */
 @interface CPDFBackground : NSObject
@@ -95,6 +107,23 @@ typedef NS_ENUM(NSInteger, CPDFBackgroundType) {
  * Sets the image of the background.
  */
 - (void)setImage:(CPDFKitPlatformImage *)image;
+
+/**
+ * Sets the image of the background with the specified scale mode.
+ *
+ * @param image The image of the background.
+ * @param scaleType The scale mode used to place the image on the page.
+ * @discussion -setImage: is equivalent to calling this method with CPDFBackgroundImageScaleTypeOriginalSize.
+ * @see CPDFBackgroundImageScaleType
+ */
+- (void)setImage:(CPDFKitPlatformImage *)image scaleType:(CPDFBackgroundImageScaleType)scaleType;
+
+/**
+ * Gets the image of the background.
+ *
+ * @discussion Returns nil if the background is not an image background or the image cannot be decoded.
+ */
+- (CPDFKitPlatformImage *)image;
 
 /**
  * Updates the background.

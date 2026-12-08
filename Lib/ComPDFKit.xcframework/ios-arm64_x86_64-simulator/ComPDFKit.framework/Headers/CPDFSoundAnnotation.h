@@ -22,4 +22,11 @@
 - (NSString *)mediaPath;
 - (BOOL)setMediaPath:(NSString *)path;
 
+/**
+ * Returns whether the annotation contains sound data.
+ *
+ * @discussion Sound annotations without sound data cannot be played; mediaPath returns nil for them.
+ */
+- (BOOL)hasSoundData;
+
 @end

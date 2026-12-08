@@ -38,7 +38,7 @@
 		</data>
 		<key>Headers/CPDFAction.h</key>
 		<data>
-		dhGKiGdlQk47hPHw595SGLXH/6c=
+		UieaHBCZxOiKTS5M50OL/DilVqU=
 		</data>
 		<key>Headers/CPDFAngleMeasureInfo.h</key>
 		<data>
@@ -50,7 +50,7 @@
 		</data>
 		<key>Headers/CPDFAnnotation.h</key>
 		<data>
-		IwdMUYC5Q2vZjcj/C7FKbOYPcak=
+		vGjzopBSZOIpIzA+6w0NPdeWX3Y=
 		</data>
 		<key>Headers/CPDFAreaMeasureInfo.h</key>
 		<data>
@@ -66,15 +66,15 @@
 		</data>
 		<key>Headers/CPDFBackground.h</key>
 		<data>
-		vKh0qzHRJfTESgeUEr/CJ+N2ZkU=
+		FfrOC1+qpBagLR4sKRnAWmw6Zro=
 		</data>
 		<key>Headers/CPDFBates.h</key>
 		<data>
-		AXd1fd5VrfBwfjkzWHPMKBCyBOw=
+		SnTuIvKADDPIO5kmptKm6j1jfoM=
 		</data>
 		<key>Headers/CPDFBookmark.h</key>
 		<data>
-		ollgGmD0276ruzr3i8TAyXErqY8=
+		y8KPoLplVUTF71ui0AOmDH/R4IU=
 		</data>
 		<key>Headers/CPDFBorder.h</key>
 		<data>
@@ -86,19 +86,31 @@
 		</data>
 		<key>Headers/CPDFButtonWidgetAnnotation.h</key>
 		<data>
-		Q/9F06+MCH1k7ZAbg614IqZAFmo=
+		9EZOCvUU8332ei4Eu7V7HwbpFzE=
 		</data>
 		<key>Headers/CPDFCertificateService.h</key>
 		<data>
-		Fgr6tZJEqDyydiMMvXxoScGAk5Y=
+		wgZv4Z/XYoTczmAzk5wvi9OOjIo=
 		</data>
 		<key>Headers/CPDFChoiceWidgetAnnotation.h</key>
 		<data>
-		mNBxnAbDcMhr4uJuqxjSW6OYae0=
+		TaUfebUgWDUncEVD0zwhzCOzt4s=
 		</data>
 		<key>Headers/CPDFCircleAnnotation.h</key>
 		<data>
 		WnUTFMe2zfD2bP3Vbpbhx6ypsqI=
+		</data>
+		<key>Headers/CPDFCompareContent.h</key>
+		<data>
+		QNPZMeINlM649dkrvxwl5sesPy8=
+		</data>
+		<key>Headers/CPDFCompareOverlay.h</key>
+		<data>
+		iwRYoT8A5WCELHveFfGFnZBRVKs=
+		</data>
+		<key>Headers/CPDFCompareResults.h</key>
+		<data>
+		Lvrq+77IjQB6/rYVQ+ZJpZpQ0t8=
 		</data>
 		<key>Headers/CPDFCountMeasureInfo.h</key>
 		<data>
@@ -118,7 +130,7 @@
 		</data>
 		<key>Headers/CPDFDocument.h</key>
 		<data>
-		LMLJgP/2033z1YOwXLds3pPwJdM=
+		yZPRB4iF6vzruUrtiRU1C4u7n9k=
 		</data>
 		<key>Headers/CPDFDocumentMemoryDistribution.h</key>
 		<data>
@@ -130,7 +142,7 @@
 		</data>
 		<key>Headers/CPDFFreeTextAnnotation.h</key>
 		<data>
-		irAOwUP3d9PTUtyhrls3UFWebcg=
+		mWpS9jmzx00rEhCyxrAl7yeiCA4=
 		</data>
 		<key>Headers/CPDFGoToAction.h</key>
 		<data>
@@ -138,15 +150,27 @@
 		</data>
 		<key>Headers/CPDFHeaderFooter.h</key>
 		<data>
-		ZN0VZcAPZL09XkN77fF2mfkTKgM=
+		LVl0X+xQ6PDmU3/qpwZsU2u0q/k=
+		</data>
+		<key>Headers/CPDFHideAction.h</key>
+		<data>
+		qqjFZz6DeG+b6SxZtmdFF3Rr++Y=
+		</data>
+		<key>Headers/CPDFImportDataAction.h</key>
+		<data>
+		K1XjLAmeZySrF28L7Ca7xmcIHDg=
 		</data>
 		<key>Headers/CPDFInkAnnotation.h</key>
 		<data>
-		FqoNkZ7ibFdRhk5jX2Zten9eVls=
+		3bWwmI4cKEYBIlEac5RJrR2ft6c=
+		</data>
+		<key>Headers/CPDFJavaScriptAction.h</key>
+		<data>
+		tlzpQZlHJcrk0bvy6291Gxudfko=
 		</data>
 		<key>Headers/CPDFKit.h</key>
 		<data>
-		Nsq0FOBPU7C0Ww/YFz09diJIPpU=
+		/4Ur1hD1whehxgcRa3KkP2NZKfI=
 		</data>
 		<key>Headers/CPDFKitConfig.h</key>
 		<data>
@@ -156,9 +180,17 @@
 		<data>
 		1SIehFCZD3pmX3Uyych25S0pe0M=
 		</data>
+		<key>Headers/CPDFLaunchAction.h</key>
+		<data>
+		g6tK/dHq+wDWVX6geyEh1nLfBkw=
+		</data>
+		<key>Headers/CPDFLayer.h</key>
+		<data>
+		mNETEIPpm4UV4V+D8TjQftMEHps=
+		</data>
 		<key>Headers/CPDFLineAnnotation.h</key>
 		<data>
-		n2um3A4ctalJGVvci3GXJdBwVvs=
+		nwLAcH/PCgIkJXr0QiQE/IDpe7E=
 		</data>
 		<key>Headers/CPDFLinkAnnotation.h</key>
 		<data>
@@ -166,7 +198,7 @@
 		</data>
 		<key>Headers/CPDFLtvService.h</key>
 		<data>
-		kLeqZDafmBRrCPOf0JxyYLp1MoQ=
+		oj/RbeGyDI29g+PUtjYEXK6yCO4=
 		</data>
 		<key>Headers/CPDFMarkupAnnotation.h</key>
 		<data>
@@ -174,11 +206,11 @@
 		</data>
 		<key>Headers/CPDFMeasureInfo.h</key>
 		<data>
-		Sg6RayAv3Rr+0YLpklm159ay/fI=
+		6oO6GBkHUYXll7gySr9kFhPaET4=
 		</data>
 		<key>Headers/CPDFMovieAnnotation.h</key>
 		<data>
-		pL99y1lhU8ISSvLEPHBxoTleBLA=
+		Pw/boi7ptoIHfJMtoAmFgS1zaWA=
 		</data>
 		<key>Headers/CPDFNamedAction.h</key>
 		<data>
@@ -186,19 +218,19 @@
 		</data>
 		<key>Headers/CPDFOptimizeOption.h</key>
 		<data>
-		mHCkm7VDC6Ug/YHcQfufyau94hA=
+		7D5+ZTBTXin6aW/RljwIju4mQjA=
 		</data>
 		<key>Headers/CPDFOutline.h</key>
 		<data>
-		4r0CHlSqVCowfGUmSNc7N0K2L4k=
+		Bi4fWk1xbe/dyv+A1QabjD3jKck=
 		</data>
 		<key>Headers/CPDFPadesSigner.h</key>
 		<data>
-		c2FlNH39Fjd2AuhbOMVYuz+YMcg=
+		/05VZvpq+cJDXe2dZPWRTEaXLVw=
 		</data>
 		<key>Headers/CPDFPage.h</key>
 		<data>
-		d/hTny4mkgIxJ1VXaNUG1PQXads=
+		EeCcyzkiqX+0CZCds1iz1LMRs2c=
 		</data>
 		<key>Headers/CPDFPerimeterMeasureInfo.h</key>
 		<data>
@@ -212,17 +244,25 @@
 		<data>
 		YxwSnPftx0FFSWnbKf856XMPVdo=
 		</data>
+		<key>Headers/CPDFProgressiveRenderSession.h</key>
+		<data>
+		4f8MtUfXhjM9EGRs2uZg/9IGiQ0=
+		</data>
+		<key>Headers/CPDFQRCodeWidgetAnnotation.h</key>
+		<data>
+		eQm3TS/j8vQgHI73DBXPs/Be5nk=
+		</data>
 		<key>Headers/CPDFRedactAnnotation.h</key>
 		<data>
 		5hbXSKxXr8jyzfyuw+UMSywjnPU=
 		</data>
 		<key>Headers/CPDFResetFormAction.h</key>
 		<data>
-		+axWHZC3pLW19GaGufrxa9wuhqo=
+		UEc/uhyrczPjenh/kMy4SrXgPj4=
 		</data>
 		<key>Headers/CPDFSelection.h</key>
 		<data>
-		74et1F1jInHizUY7LxjgJ8cC3uI=
+		IGeOETaiPc1H2+joK1lBgiIoayI=
 		</data>
 		<key>Headers/CPDFSignExternal.h</key>
 		<data>
@@ -230,7 +270,7 @@
 		</data>
 		<key>Headers/CPDFSignature.h</key>
 		<data>
-		mxBhibIs4rE/AfB/0jmK50HtvlQ=
+		t2z9oDUmGeuWSv+hZpVF/QGk3d0=
 		</data>
 		<key>Headers/CPDFSignatureAnnotation.h</key>
 		<data>
@@ -238,19 +278,19 @@
 		</data>
 		<key>Headers/CPDFSignatureValidation.h</key>
 		<data>
-		X+alj/o0SOlrJnZ0OgOdCxYvcto=
+		DlUpeg8FuV9n4rPlzcgbTEC2/Fs=
 		</data>
 		<key>Headers/CPDFSignatureWidgetAnnotation.h</key>
 		<data>
-		DIbSkl2hQgyqkSJ8/9+JbLGv9tU=
+		Yhqh1Tc+zpUum016oSBbPjtYoyo=
 		</data>
 		<key>Headers/CPDFSignatureWorkflow.h</key>
 		<data>
-		NmRxZe8VhTLekPFZPGjkd96FF7c=
+		5ApR+Hv90phurM9ROTz8OkVzfjk=
 		</data>
 		<key>Headers/CPDFSoundAnnotation.h</key>
 		<data>
-		VWj5tp2H0GLABMxhdPwbuAkM9Qo=
+		j50ro2EluIW0lwYY74UD8psNBg8=
 		</data>
 		<key>Headers/CPDFSquareAnnotation.h</key>
 		<data>
@@ -264,9 +304,13 @@
 		<data>
 		3AM9mgUHviL79NRSH/Vw6ohcL4E=
 		</data>
+		<key>Headers/CPDFSubmitAction.h</key>
+		<data>
+		a15fMqnK+KcvdjpYO+LlpdjPjd8=
+		</data>
 		<key>Headers/CPDFTSAClient.h</key>
 		<data>
-		gvb84DBwlmC4NCbp76rnh7XOOWA=
+		J7T/0+aTamzv7pClPLZbQieJotM=
 		</data>
 		<key>Headers/CPDFTextAnnotation.h</key>
 		<data>
@@ -274,7 +318,7 @@
 		</data>
 		<key>Headers/CPDFTextWidgetAnnotation.h</key>
 		<data>
-		MasycUjbbcd8tlqCdhruH8ty5iw=
+		HK9X41lFHqzJ2ziyAsaVm7LzuTw=
 		</data>
 		<key>Headers/CPDFTimestamp.h</key>
 		<data>
@@ -288,33 +332,33 @@
 		<data>
 		Sggkf8xt7UiROHU+LWIVb87J6u8=
 		</data>
+		<key>Headers/CPDFView+Editing.h</key>
+		<data>
+		DCFHVNLtJ/Rtwv4qDS40e80zY2A=
+		</data>
 		<key>Headers/CPDFView.h</key>
 		<data>
-		BZL16LZd+D3dhWIdV5Tlx/wdg/o=
+		r8lMacDnAxGegvzQ+4hMR12Y/S0=
 		</data>
 		<key>Headers/CPDFWatermark.h</key>
 		<data>
-		47JNwc35nZ9PtJBqXc8pZAXVe84=
+		YnEyxw0+3kHcTwr2gCh89lNwCPo=
 		</data>
 		<key>Headers/CPDFWidgetAnnotation.h</key>
 		<data>
-		suwz7qSiUn4rdXL74b2gdzxmgDs=
+		jaGfh1DoYo9iX6qPXtqyAaxPg3U=
 		</data>
 		<key>Headers/ComPDFKit.h</key>
 		<data>
-		WJ+7Lyd/XNRkXF0rcaEcrDe+oxc=
+		n/62rU6o2kGKVh8TI5kfjboUX7w=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		t1lxtKLVCrE4wDQ3zxEi7VQVGxE=
+		iwOVhuaLbUCsO6zQXAR86pOciRk=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
 		GJse0j0x4wLzigM/YeAjcM+nZxQ=
-		</data>
-		<key>PrivateHeaders/CPDFProgressiveRenderSession.h</key>
-		<data>
-		mN0qJidQtbA9598OdP4+bVQZ498=
 		</data>
 		<key>formsign_tag.png</key>
 		<data>
@@ -463,7 +507,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			UuujU9KHgY0A4A95URWO8r4VcHpm4Wo3aWBckXslhAQ=
+			xshepTJa5wLRQnMGnl1zWiPP6PzQedKv4f3U80yi6WA=
 			</data>
 		</dict>
 		<key>Headers/CPDFAngleMeasureInfo.h</key>
@@ -484,7 +528,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			WTBbi8UhWtVtXMJxbSxtCaKpCbaoqVA9dZNdDker23w=
+			hPfDw+8ArCAzhk+/oJKAzFCPxdLEjyJVJ8sq+UhP2Kg=
 			</data>
 		</dict>
 		<key>Headers/CPDFAreaMeasureInfo.h</key>
@@ -512,21 +556,21 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			9znxVQvHPp76X8w6GDfTLPn3e30R+NrjIDAq66tmPXc=
+			i3cjiiB4QZnD7jSrmpyR2JJ21FnqDW2BSRGwuVGH7ss=
 			</data>
 		</dict>
 		<key>Headers/CPDFBates.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			7mamSaACeXNUbOvL5g6B8Uc67/vuJYv/jDjZZXy8wRU=
+			sb0uCxAR6Ppn0S5cvF7YvDlvNefjvbJ9H8haWCVEEJo=
 			</data>
 		</dict>
 		<key>Headers/CPDFBookmark.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			rWdsVWuCGDmzXu4d9jDqfNUVxmMEXwCIr5Bqo0g89s0=
+			+XW/yiXkanTTM3KvyLfPTzyLJ3iUHHZyyyFU59eN9Fc=
 			</data>
 		</dict>
 		<key>Headers/CPDFBorder.h</key>
@@ -547,21 +591,21 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			tRSzti7jxPhvoFcQ6Gw9W+KlyJP+JvhleahnYdKDXk0=
+			91O/cYOnYK8YE/ILh4aM8MqlSUITGAmWPt/E/5lpTOc=
 			</data>
 		</dict>
 		<key>Headers/CPDFCertificateService.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			pUJ1fTB1z6ZDm2p/vope8fYWplym37EGrurYzcFWgSA=
+			r6wWJ9t1QrO3tGNqKJHzOT0lwvZOmR7CCWTNhjS+3ao=
 			</data>
 		</dict>
 		<key>Headers/CPDFChoiceWidgetAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			TFzCtbnip9BjzB+NnRuqLt+eNTBgnEb5K3GqnYmkm48=
+			wGgjWKJDhPItujhlgQyNcHMp9f7+AMas96LvIDYNV+o=
 			</data>
 		</dict>
 		<key>Headers/CPDFCircleAnnotation.h</key>
@@ -569,6 +613,27 @@
 			<key>hash2</key>
 			<data>
 			YdT1irXzn/ZAuBeWEOPtMXfvsPbCF0Fggw4mXbsNvf0=
+			</data>
+		</dict>
+		<key>Headers/CPDFCompareContent.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			0AlXQg6UyJSpj04U4C0qpth+lBIo8L79xShW6ItojE0=
+			</data>
+		</dict>
+		<key>Headers/CPDFCompareOverlay.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			jFUm97QotxtuQZaUiIUL/oqfP/k5wwD3jo7brJBGE38=
+			</data>
+		</dict>
+		<key>Headers/CPDFCompareResults.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			lteMPhSYzKS40KvjNjIZOFTsk//C4gOKKG3YTxjFijw=
 			</data>
 		</dict>
 		<key>Headers/CPDFCountMeasureInfo.h</key>
@@ -603,7 +668,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			mmYfOYiHjFvd3+rQwsnvwQB25OXXwGerpdGCFhFAz+c=
+			+xqY7Zy0hf8pQ5U8j4SQUVVC+zxQ192bORBZOdtZdsI=
 			</data>
 		</dict>
 		<key>Headers/CPDFDocumentMemoryDistribution.h</key>
@@ -624,7 +689,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			L44ZBqgGHE+rMPEZzi2V1eCO+l2UMfTFjC/WdHdaSeo=
+			C7FHlPBziOgTMO6oZwAuvHMO+obDE83mGWOWvPCBPtQ=
 			</data>
 		</dict>
 		<key>Headers/CPDFGoToAction.h</key>
@@ -638,21 +703,42 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			5YW5fcCM2pE8LQCZoaqFSbGhdhTDs9dbArP3q/h4JmM=
+			Cpapm7gpupX024unwtml7GPYDckLnKj34QHZJ9P1148=
+			</data>
+		</dict>
+		<key>Headers/CPDFHideAction.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			sf7Az4U0lDlamxKp3zpTTx/S2JmAGd7AYRnBY6auvvs=
+			</data>
+		</dict>
+		<key>Headers/CPDFImportDataAction.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			SLBbmILiJBtEUnIa1EVe3EwYlQSb7eSPL+dveutPo98=
 			</data>
 		</dict>
 		<key>Headers/CPDFInkAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			G7o/onEj7qrN40Y4mBWdFfG0BP80JpC2VhPCPmsU/c0=
+			raACA1RROkj2NTI112Dgx3lPHlejte83Mq7r6XZTnis=
+			</data>
+		</dict>
+		<key>Headers/CPDFJavaScriptAction.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			42Uv6RHuMDyOKeyB6041PZE1MNifi9UikkjPe9yXd5s=
 			</data>
 		</dict>
 		<key>Headers/CPDFKit.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			xzPfU+UevkDzkxrsBIQPL2VQVrqZmAvZ6KfXbHvRMVU=
+			qEMj5XjOAR1dzgtCW5Hs2D6W7sSvgpnEiXyhmYjv4dw=
 			</data>
 		</dict>
 		<key>Headers/CPDFKitConfig.h</key>
@@ -669,11 +755,25 @@
 			3Pt7u2JL2knxBEXCZk+xymRGFXEsK/ghJp22xXg5I18=
 			</data>
 		</dict>
+		<key>Headers/CPDFLaunchAction.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			Ux+Jprq3lSdx0HryyZ8wGLTUIyUC+g+KIdeU+qUgj1o=
+			</data>
+		</dict>
+		<key>Headers/CPDFLayer.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			IxOuFgKl1FTVbpvar9D0lBkoOdgVI4YKxOaFpj2jjt0=
+			</data>
+		</dict>
 		<key>Headers/CPDFLineAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			LdYn0KiKr5LnNkIIvE3mDOBNZleX9oD1a/P4JLSR8BY=
+			JbgRHm5wXJziMfywcaxp55DgeYW9cnZgZjxFORM0or0=
 			</data>
 		</dict>
 		<key>Headers/CPDFLinkAnnotation.h</key>
@@ -687,7 +787,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			o9Z7YpAGd5x4xveVK3bEJyImFru4qQ4LrOSCUnWm3E8=
+			Z0JaBLaLckr+Ql1vkcR2fha1Xv1jNkzvKg9+O2HE1vs=
 			</data>
 		</dict>
 		<key>Headers/CPDFMarkupAnnotation.h</key>
@@ -701,14 +801,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			ON7Lx42K6UY4UXGwbxQkT7OxIkVeY4zTK6r58vHFgK8=
+			Unsf8mF3n6jM3prkP3aNGlVk19kP0eyFcPIYx/DDgts=
 			</data>
 		</dict>
 		<key>Headers/CPDFMovieAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			agqN8Qpo0CzxO3pEpd+E2NHogayJAsF4p3F4cdxUeys=
+			highJxKGCk+ETEeca4OFfer5xUJUUPtoSOih6Hp0NlU=
 			</data>
 		</dict>
 		<key>Headers/CPDFNamedAction.h</key>
@@ -722,28 +822,28 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			rlgkN+RICD74pzMAyLsx6Llgm07L306pUPmoj5U+gTs=
+			5FeFcCgW3LYqBHUK/qSJI0atjZn1uCiXxxTEMKdZFLg=
 			</data>
 		</dict>
 		<key>Headers/CPDFOutline.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			dCv1Z53UUT51EZBht68xb3fHwWkrYR81Qbx6Bt6WXqE=
+			64cga93Ubg2tZ2I02aSHpdsUIpFvk9enYkRBTkt0AwE=
 			</data>
 		</dict>
 		<key>Headers/CPDFPadesSigner.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			c4/hXZZ3YtP/t96MSb7Gny0TrsvsNCfBugILwo+le9U=
+			Kl0oLv25vgMoxFz7sPzA3Vvr6xh6EJ6gyjJqJuJMtP0=
 			</data>
 		</dict>
 		<key>Headers/CPDFPage.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			J5dKzS22t4sZHzttX5rx8TVqTu/IgTOEM/tEOPAUsH8=
+			o9AEENsr6dhXE5NLPdcJJ7HiJAYr8K+Tb0E62haaVPU=
 			</data>
 		</dict>
 		<key>Headers/CPDFPerimeterMeasureInfo.h</key>
@@ -767,6 +867,20 @@
 			q6ImHsbtapzZrYeLy6nMB6H0XQ0ul446H13dZaEjo9Y=
 			</data>
 		</dict>
+		<key>Headers/CPDFProgressiveRenderSession.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			72vtslv5YROAuhckjbysuiQ48QaP0py5un2aPFACCmg=
+			</data>
+		</dict>
+		<key>Headers/CPDFQRCodeWidgetAnnotation.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			/7ajw5IsEWN9WXWww4lX1CHJslO2pRyTerBxNax8QyE=
+			</data>
+		</dict>
 		<key>Headers/CPDFRedactAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
@@ -778,14 +892,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			UsFgEIf7f/wYqKAk3NNVOQPjOtHk3bYMoNbek1KMG+w=
+			zxg/A7I/2jxB8GxIGSUL5UoXHEqBlNeLn/rUGmE+C/U=
 			</data>
 		</dict>
 		<key>Headers/CPDFSelection.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			LtYm1MUC0JojczC/5WAywi4y8nDNno0UB2/yDzYfy2Q=
+			sa9/zQ/xphHhdy52m2sMhAoPRpYBGnwdTl9xoDv+lo4=
 			</data>
 		</dict>
 		<key>Headers/CPDFSignExternal.h</key>
@@ -799,7 +913,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			G2E8dZhOwFEzpHhx3WojcC6gRGq5uWptXpbO/ui+Www=
+			IPZMoKdHZbbVMbG08LqUzv4B8+GcaG1gl8u6GVVcsgI=
 			</data>
 		</dict>
 		<key>Headers/CPDFSignatureAnnotation.h</key>
@@ -813,28 +927,28 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			dSN/2QXZeETvn5wlwFJes10DFp76y8/NO07bWidtpoc=
+			uz8xVS2siSAct85Zy8yPCnVVkBGULNA54YHEuVkQArw=
 			</data>
 		</dict>
 		<key>Headers/CPDFSignatureWidgetAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			xnBzcPeVCc0573WGpNWa/9fdescKv8+6OV4XCncfWFU=
+			Fs6YhSNmgA+Gz7XKdZZdzvi4uJJf9C5Rt4lV2XtVDYo=
 			</data>
 		</dict>
 		<key>Headers/CPDFSignatureWorkflow.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			ynB8kuKYuxqA1alVnOwSTCgAmv191fT1opo5R7Iw/6c=
+			egcUPcu5MBsUhnFXf5nitavy8oT1GzAoQErRMD78GvA=
 			</data>
 		</dict>
 		<key>Headers/CPDFSoundAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			2WuK3i6fVBS1Lk8sSriHzeB9k1t2hjfO8EWDDMcSfOM=
+			cefN1VVTUXCYUHUhySfx6QJFOn7cYJTfkDH2Sus/9TY=
 			</data>
 		</dict>
 		<key>Headers/CPDFSquareAnnotation.h</key>
@@ -858,11 +972,18 @@
 			NLp4jbymuw+so2jn0bpBn5CLrp0GLG2XkXjLrXsDvlk=
 			</data>
 		</dict>
+		<key>Headers/CPDFSubmitAction.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			I9+QmldDKxeIqSJDmpfHzqwOIJf05RLSFLYhYyzHl0M=
+			</data>
+		</dict>
 		<key>Headers/CPDFTSAClient.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			m2n+1jszkv+cMfp7vlYtvNOR1Kz0yIYSb48tL3V9uUE=
+			P/lykhBWv89NtwcdLXMBd0Dq3G23Z3eUu8PR5ObOPzw=
 			</data>
 		</dict>
 		<key>Headers/CPDFTextAnnotation.h</key>
@@ -876,7 +997,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			KVc2/EiKvADNce4va1Q0xrEiALN69FSAi9ukiqmy2Ws=
+			TvEPb4O25xnjDM+uVLVYjL1+iM9WdaLByBACnstfy3M=
 			</data>
 		</dict>
 		<key>Headers/CPDFTimestamp.h</key>
@@ -900,32 +1021,39 @@
 			8zfEmlUOc2651MVZP9f7ON7IPnKpVv6OuoHmnRr3d/U=
 			</data>
 		</dict>
+		<key>Headers/CPDFView+Editing.h</key>
+		<dict>
+			<key>hash2</key>
+			<data>
+			MLxP2PhECjMUV4F3/LA8n8qLUFRuDGx9QM2TQgeMEnw=
+			</data>
+		</dict>
 		<key>Headers/CPDFView.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			+9STmLadRiyGqpgYrfp2acmjRZP0IeNlXiDWAwXEKMg=
+			7rwQ5dzKb/ueMrw1gjtNsMo2dSqPrPutK2L88N3LkZ4=
 			</data>
 		</dict>
 		<key>Headers/CPDFWatermark.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			H8BMyrRsTEbHFuG7I394le3008ixEFj4sKGHag5Vri4=
+			ggZfRW0zIwsuaO8cvZ0d8DukkiOmwNjqwXMGZuC5+cc=
 			</data>
 		</dict>
 		<key>Headers/CPDFWidgetAnnotation.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			q6mBX4/LlkeCikW63T60JRZhZq2wQxa+nNhjgWNcrw8=
+			ruU2LplWof7a/oc4UG9D1BeB3cIWmOKAlJ9wChhA8hY=
 			</data>
 		</dict>
 		<key>Headers/ComPDFKit.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			K5KF6eF4EMlR+Q66BlRWSSpVSrD/8aL0upEBAXm22kE=
+			0rDJkshJL4GY/3ydNwjJFFsYShJan2N7BqPKN4HhQp0=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
@@ -933,13 +1061,6 @@
 			<key>hash2</key>
 			<data>
 			iQcHR0nTiFjwgQN3izRKSCofKuNTCmNsv4iXpEARTgc=
-			</data>
-		</dict>
-		<key>PrivateHeaders/CPDFProgressiveRenderSession.h</key>
-		<dict>
-			<key>hash2</key>
-			<data>
-			aMhciaa/Pv4EPddY2hHOJAf04NGIfwqbFa/XkQ/8ULQ=
 			</data>
 		</dict>
 		<key>formsign_tag.png</key>

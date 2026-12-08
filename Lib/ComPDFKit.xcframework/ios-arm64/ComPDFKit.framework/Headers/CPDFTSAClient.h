@@ -143,6 +143,9 @@ FOUNDATION_EXPORT NSUInteger CPDFSignatureDigestLength(CPDFSignatureDigestAlgori
 
 /// The session used for the exchange. Defaults to a session with the ephemeral
 /// configuration. Replace it to install a delegate for pinning or client certificates.
+/// The request waits synchronously, so a session whose delegate queue is the main queue
+/// cannot be used from the main thread: such requests fail at once with
+/// `timestamp.transport.main_queue_wait`.
 @property (nonatomic,strong) NSURLSession *session;
 
 /// Request timeout in seconds. Defaults to 20, matching the core library's HTTP client.

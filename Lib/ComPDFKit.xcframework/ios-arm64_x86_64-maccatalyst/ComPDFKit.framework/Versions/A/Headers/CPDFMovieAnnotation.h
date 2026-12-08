@@ -19,4 +19,11 @@
 
 - (NSString *)mediaPath;
 
+/**
+ * Returns the URL of the media when it refers to an external (online) source instead of embedded data.
+ *
+ * @discussion Returns nil when the media is embedded (use mediaPath instead) or has no URL.
+ */
+- (NSString *)mediaURL;
+
 @end
