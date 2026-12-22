@@ -24,6 +24,54 @@ typedef NS_OPTIONS(NSUInteger, CPDFCompareType) {
 
 @class CPDFDocument;
 
+/**
+ * Error domain for the whole-document compare methods of CPDFCompareContent.
+ */
+extern NSErrorDomain const CPDFCompareErrorDomain;
+
+/**
+ * Why a whole-document compare failed.
+ */
+typedef NS_ERROR_ENUM(CPDFCompareErrorDomain, CPDFCompareError) {
+    /**
+     * The page pairs are invalid: the array is empty, contains an object that is not a
+     * CPDFComparePagePair, a pair with both sides set to -1, or an index that is below -1 or not less
+     * than the page count of its document. The core also reports this code when it rejects the request.
+     */
+    CPDFCompareErrorInvalidArgument = 1,
+    /** The license does not allow comparing documents, or the comparer was not created. */
+    CPDFCompareErrorNotAllowed = 2,
+    /** The core failed for another reason. */
+    CPDFCompareErrorFailed = 3,
+};
+
+/**
+ * One old/new page pair for -comparePagePairs:type:error:.
+ *
+ * Both indices are 0-based physical page indices. Pass -1 on one side to mark a page that only exists in
+ * the other document (an old-only page is reported as deleted content, a new-only page as inserted
+ * content). At most one side may be -1.
+ */
+@interface CPDFComparePagePair : NSObject <NSCopying>
+
+/** 0-based page index in the old document, or -1 when the old document has no page in this pair. */
+@property (nonatomic, readonly) NSInteger oldPageIndex;
+
+/** 0-based page index in the new document, or -1 when the new document has no page in this pair. */
+@property (nonatomic, readonly) NSInteger newPageIndex;
+
+- (instancetype)initWithOldPageIndex:(NSInteger)oldPageIndex
+                        newPageIndex:(NSInteger)newPageIndex NS_DESIGNATED_INITIALIZER;
+
++ (instancetype)pairWithOldPageIndex:(NSInteger)oldPageIndex
+                        newPageIndex:(NSInteger)newPageIndex
+    NS_SWIFT_UNAVAILABLE("Use init(oldPageIndex:newPageIndex:)");
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
+@end
+
 @interface CPDFCompareContent : NSObject
 
 /**
@@ -38,11 +86,56 @@ typedef NS_OPTIONS(NSUInteger, CPDFCompareType) {
 
 /**
  * Specifies pages and types to compare.
+ *
+ * @param oldPageIndex The 0-based page index in the old document.
+ * @param newPageIndex The 0-based page index in the new document.
 */
 - (CPDFCompareResults *)compareOldPageIndex:(NSInteger)oldPageIndex
                                newPageIndex:(NSInteger)newPageIndex
                                        type:(CPDFCompareType)type
                             isDrawHighlight:(BOOL)isDrawHighlight;
+
+/**
+ * Compares the whole document, pairing pages in order (old page i with new page i, starting from the first
+ * page). When one document has more pages, its remaining pages are compared against a missing page.
+ *
+ * Unlike -compareOldPageIndex:newPageIndex:type:isDrawHighlight:, this is a single core call that neither
+ * draws highlights into the documents nor updates the total*Count / maxPagesCount accessors and
+ * -saveAsComparisonDocumentWithFilePath:, which only reflect the per-page method. Aggregate counts can be
+ * computed from the returned results. The highlight color/opacity setters do not apply, and neither
+ * document is modified.
+ *
+ * @param type  The content to compare. CPDFCompareTypeAll includes paths and shadings; pass a narrower
+ *              mask (for example text | image | annot) to skip them.
+ * @param error On failure, a CPDFCompareErrorDomain error. Pass NULL if not needed.
+ * @return One CPDFCompareResults per compared page pair, in pairing order. Each element's oldPageIndex /
+ *         newPageIndex identify the pair (-1 for a missing side). nil on failure.
+ */
+- (NSArray<CPDFCompareResults *> *)compareDocumentWithType:(CPDFCompareType)type
+                                                              error:(NSError **)error
+    NS_SWIFT_NAME(compareDocument(type:));
+
+/**
+ * Compares the given page pairs in a single core call.
+ *
+ * Indices are 0-based physical page indices (not page labels); -1 on one side marks a page that exists in
+ * only one document. Pairs are compared in array order; a page may appear in several pairs.
+ *
+ * Invalid input fails with CPDFCompareErrorInvalidArgument and never falls back to comparing all pages:
+ * an empty array (use -compareDocumentWithType:error: for all pages), a non-CPDFComparePagePair element, a
+ * pair with both sides -1, or an index below -1 or not less than its document's page count.
+ *
+ * Drawing highlights and the total*Count accessors behave as described for -compareDocumentWithType:error:.
+ *
+ * @param pairs The page pairs to compare.
+ * @param type  The content to compare.
+ * @param error On failure, a CPDFCompareErrorDomain error. Pass NULL if not needed.
+ * @return One CPDFCompareResults per input pair, in input order. nil on failure.
+ */
+- (NSArray<CPDFCompareResults *> *)comparePagePairs:(NSArray<CPDFComparePagePair *> *)pairs
+                                                        type:(CPDFCompareType)type
+                                                       error:(NSError **)error
+    NS_SWIFT_NAME(compare(pagePairs:type:));
 
 /**
  * Sets to replace the highlight color.

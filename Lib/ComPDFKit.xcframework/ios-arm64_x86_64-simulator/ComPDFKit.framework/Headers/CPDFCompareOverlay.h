@@ -49,7 +49,13 @@ typedef NS_ENUM(NSInteger, CPDFBlendMode) {
 /**
  * Initialize it with the given two versions of a document.
  * and indices of the pages on which the points should be selected in both versions of a document.
- * 
+ *
+ * @discussion Page numbers are physical and start at 1 (page labels are not used), e.g. 1,3,5,6-10;
+ * spaces are allowed. An empty string selects every page of that document. The selected pages are
+ * paired in the given order; selected pages without a partner are kept in the result.
+ * An invalid string (0, a page or range outside the document, a reversed range, an empty item,
+ * non-numeric text, or only spaces) makes -compare return NO; it no longer falls back to all pages.
+ *
  * @param oldDocument The old version of a document
  * @param oldPageRange The page range of the old document, for example: 1,3,5,6-10.
  * @param newDocument The new version of a document.
@@ -62,6 +68,9 @@ typedef NS_ENUM(NSInteger, CPDFBlendMode) {
 
 /**
  * Compares the document.
+ *
+ * Returns YES on success. Returns NO when the comparison could not be generated, e.g. for an invalid
+ * page range; -comparisonDocument then returns nil.
  */
 - (BOOL)compare;
 
@@ -158,7 +167,7 @@ typedef NS_ENUM(NSInteger, CPDFBlendMode) {
 /**
  * Gets the generated comparison document once the user compares both versions of a document.
  *
- * Returns The generated document.
+ * Returns The generated document, or nil before -compare has succeeded.
  */
 - (CPDFDocument *)comparisonDocument;
 

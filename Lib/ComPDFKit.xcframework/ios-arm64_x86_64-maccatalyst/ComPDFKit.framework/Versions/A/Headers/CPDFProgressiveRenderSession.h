@@ -113,6 +113,19 @@ typedef NS_ENUM(NSInteger, CPDFProgressiveRenderStatus) {
  * rendered, options.renderRect has no width or height, or the core library
  * refuses to create a session.
  *
+ * Only one session can be active per page at a time: this also returns nil
+ * while another CPDFProgressiveRenderSession (on this or any other CPDFPage
+ * wrapping the same underlying page) has not yet been closed. -close the
+ * previous session, or let it finish, before starting a new one.
+ *
+ * The SDK cancels an active session itself when the page is edited or closed
+ * (for example page data reloads, opening a page canvas on it, page
+ * insertion, removal, moving or import, and closing the document). A cancelled
+ * session behaves as if -close had been called: its bitmap is released,
+ * -currentImage returns nil, isClosed is YES, and further -startRender /
+ * -continueRender calls return CPDFProgressiveRenderStatusFailed. Create a new
+ * session to render the page again.
+ *
  * The receiver keeps `page` alive for as long as it lives, because the C++
  * session holds a bare pointer to the underlying page.
  *
@@ -180,6 +193,10 @@ typedef NS_ENUM(NSInteger, CPDFProgressiveRenderStatus) {
  * (isClosed is YES). The pixels come from a bitmap this object lends to the
  * session (C++: Page::StartProgressiveRender(bitmap, options), page.h:405-407)
  * rather than from ProgressiveRenderSession::GetBitmap().
+ *
+ * Returns nil after -close, and after the SDK cancels the session because the
+ * page was edited or closed (see -initWithPage:options:); the bitmap has been
+ * released by then.
  */
 - (nullable CPDFKitPlatformImage *)currentImage;
 

@@ -357,6 +357,13 @@ typedef NS_ENUM(NSInteger, CPDFPageFlattenStatus) {
  */
 - (BOOL)CombinePageWithPage:(CPDFPage *)page;
 
+/**
+ * Releases the page's parsed content and rendering caches without closing the
+ * page or removing annotations. A page in use by rendering, editing, or search
+ * is left unchanged. Content is parsed again when needed.
+ */
+- (void)releaseParsedContent;
+
 #pragma mark - Text
 
 /**
@@ -660,10 +667,12 @@ typedef NS_OPTIONS(NSUInteger, CPDFPageElementTypes) {
  * the cursor stays on the last result returned. Call -close when done (it is also called when the searcher is
  * released).
  *
- * The core library keeps a single search per page. It is shared with the text search of CPDFDocument and is ended
- * when the page text is released or the page is reloaded (for example by editing the page). After that, -findNext
- * and -findPrevious return nil until a new search is begun. Do not run another search on the same page while a
- * searcher is in use.
+ * The core library keeps a single search per page, shared with the text search of CPDFDocument. Only one search can
+ * be active on a page at a time: a searcher cannot begin while another search is active on the page, and while a
+ * searcher is active, other searches (such as -[CPDFDocument findString:fromSelection:withOptions:]) find no results
+ * on the page and -[CPDFPage releaseParsedContent] leaves the page unchanged. The search is ended when the page
+ * is reloaded (for example by editing the page). After that, -findNext and -findPrevious return nil until
+ * a new search is begun.
  */
 @interface CPDFTextSearcher : NSObject
 
@@ -688,8 +697,8 @@ typedef NS_OPTIONS(NSUInteger, CPDFPageElementTypes) {
  * @param string The text to search for.
  * @param options The search options.
  * @param startCharacterIndex The index of the page character the search starts at; 0 for the beginning of the page.
- * @return YES if the search was begun; NO for an empty string, a page without text, or without the Viewer Search
- * license.
+ * @return YES if the search was begun; NO for an empty string, a page without text, while another search is active
+ * on the page, or without the Viewer Search license.
  */
 - (BOOL)beginSearchWithString:(NSString *)string options:(CPDFSearchOptions)options startCharacterIndex:(NSUInteger)startCharacterIndex;
 

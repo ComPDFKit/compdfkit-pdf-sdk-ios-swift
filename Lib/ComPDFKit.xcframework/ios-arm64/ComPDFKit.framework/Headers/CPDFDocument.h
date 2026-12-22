@@ -414,18 +414,6 @@ extern CPDFDocumentWriteOption const CPDFDocumentEncryptionLevelOption;
 
 #if TARGET_OS_IPHONE
 /**
- * NSNumber (BOOL). Whether the document metadata (XMP) is declared encrypted.
- *
- * @discussion NO keeps the metadata readable without a password (for example by search engines) while the rest of the
- * document is encrypted. When the option is absent, encrypted saves write /EncryptMetadata false. Once passed, the value
- * stays in effect for later saves of the same document.
- *
- * Known core limitation (PSO-IF-17): YES writes /EncryptMetadata true, but the core library still stores the XMP
- * metadata stream in plain text, so do not rely on YES to protect the metadata.
- */
-extern CPDFDocumentWriteOption _Nonnull const CPDFDocumentEncryptMetadataOption;
-
-/**
  * NSNumber (BOOL). Encrypt only the embedded files (attachments) instead of the whole document.
  *
  * @discussion Not supported yet. YES is refused until the core library encrypts embedded file streams (known core
@@ -444,6 +432,12 @@ extern CPDFDocumentWriteOption const CPDFDocumentAllowsDocumentChangesOption;
 extern CPDFDocumentWriteOption const CPDFDocumentAllowsDocumentAssemblyOption;
 extern CPDFDocumentWriteOption const CPDFDocumentAllowsCommentingOption;
 extern CPDFDocumentWriteOption const CPDFDocumentAllowsFormFieldEntryOption;
+
+// NSNumber (BOOL). Whether an encrypted save also encrypts the document metadata (XMP). YES (the default
+// when absent) encrypts it with the rest of the document. NO keeps it in plain text and writes
+// /EncryptMetadata false, so that it stays readable, e.g. by search engines; some readers ignore that
+// flag and cannot read the metadata. Once passed it stays in effect for later saves of the same document.
+extern CPDFDocumentWriteOption const CPDFDocumentEncryptMetadataOption;
 
 @class CPDFPage, CPDFOutline, CPDFBookmark, CPDFWatermark, CPDFHeaderFooter, CPDFBates, CPDFBackground, CPDFSelection,CPDFSignature,CPDFSignatureWidgetAnnotation;
 
@@ -1067,14 +1061,12 @@ typedef NS_ENUM(NSInteger, CPDFOutlineSearchResultKind) {
  * Writes the document to the specified URL with the specified options.
  *
  * @discussion Set the password to the document by setting options.
- * The document metadata (XMP) is not encrypted: by default password-encrypted files are written
- * with /EncryptMetadata false, so the metadata stays readable and the file states this correctly.
- * Earlier versions declared the metadata encrypted although it was stored in plain text.
- * On iOS, CPDFDocumentEncryptMetadataOption = YES writes /EncryptMetadata true instead; the XMP is
- * still stored in plain text (known core limitation PSO-IF-17). CPDFDocumentEncryptAttachmentsOnlyOption = YES
- * is not supported yet: the method returns NO without writing a file (PSO-IF-18).
+ * By default the document metadata (XMP) is encrypted with the rest of the document; pass
+ * CPDFDocumentEncryptMetadataOption = NO to keep it in plain text and write /EncryptMetadata false.
+ * On iOS, CPDFDocumentEncryptAttachmentsOnlyOption = YES is not supported yet: the method returns NO
+ * without writing a file (PSO-IF-18).
  * @param options CPDFDocumentOwnerPasswordOption, CPDFDocumentUserPasswordOption, CPDFDocumentEncryptionLevelOption,
- * the CPDFDocumentAllows...Option permissions and, on iOS, CPDFDocumentEncryptMetadataOption and
+ * the CPDFDocumentAllows...Option permissions, CPDFDocumentEncryptMetadataOption and, on iOS,
  * CPDFDocumentEncryptAttachmentsOnlyOption.
  */
 - (BOOL)writeToURL:(NSURL *)url withOptions:(NSDictionary<CPDFDocumentWriteOption, id> *)options isSaveFontSubset:(BOOL)isSaveFontSubset;
@@ -1101,6 +1093,13 @@ typedef NS_ENUM(NSInteger, CPDFOutlineSearchResultKind) {
 /// Runs synchronously; completionHandler is called before the method returns. Requires the
 /// compress-file license permission; without it nothing is written and completionHandler is
 /// called with NO.
+///
+/// The output is written to a temporary file first; an existing file at url is replaced only
+/// after the optimized copy was saved successfully, so a failed or cancelled run leaves it
+/// untouched. cancelHandler is also polled while the core optimizes. Note: this method optimizes
+/// the open document in place before writing the copy; cancelling cannot undo changes already
+/// applied to the open document. Use -compressToURL:params:progressHandler:cancellationToken:result:error:
+/// to leave the open document unchanged.
 /// @param
 ///     url
 ///         file to save url
@@ -1179,9 +1178,8 @@ typedef NS_ENUM(NSInteger, CPDFOutlineSearchResultKind) {
  * streams and packs object streams. Document content (annotations, forms, links, metadata,
  * attachments) is kept; unreferenced objects are dropped.
  *
- * @discussion This method is synchronous and runs the whole operation before returning. It offers
- * no progress reporting and cannot be cancelled. Callers needing progress or cancellation should
- * use -writeOptimizeToURL:withOptimizeOptions:progressHandler:cancelHandler:completionHandler:.
+ * @discussion This method is synchronous and runs the whole operation before returning. For progress
+ * or cancellation use -compressToURL:params:progressHandler:cancellationToken:result:error: instead.
  * Call it from a background queue for large documents.
  *
  * Requires the compress-file license permission; without it the method writes nothing and fails
@@ -1208,6 +1206,31 @@ typedef NS_ENUM(NSInteger, CPDFOutlineSearchResultKind) {
                params:(nullable CPDFCompressParams *)params
                result:(CPDFCompressResult * _Nullable * _Nullable)result
                 error:(NSError * _Nullable * _Nullable)error;
+
+/**
+ * Synchronous compression with optional progress and cooperative cancellation. Arguments and file
+ * handling are otherwise the same as -compressToURL:params:result:error:.
+ *
+ * @param progressHandler Optional block, copied and dispatched asynchronously to the main queue.
+ * It receives the zero-based index of the page the core is about to process, not a count of completed
+ * pages. There is no terminal progress event; use the return value as the outcome. Call compression
+ * from a background queue for live updates. Queued progress can arrive after the method returns;
+ * deliveries that observe a cancelled token are skipped. Keep the handler nonblocking and avoid
+ * calling SDK operations that need the engine lock while compression is running.
+ * @param cancellationToken Optional, single-operation token. Call cancel before the operation or from
+ * another thread, including from the progress handler. A pre-cancelled token stops before validation;
+ * otherwise cancellation is checked at safe points, including before output publication, but cannot
+ * interrupt publication after it starts. If cancellation is observed, the method returns NO, leaves
+ * the destination unchanged, sets result.cancelled (if supplied), and reports CPDFCompressErrorFailed
+ * (if error is supplied).
+ */
+- (BOOL)compressToURL:(nonnull NSURL *)url
+               params:(nullable CPDFCompressParams *)params
+      progressHandler:(void (^_Nullable)(NSUInteger pageIndex))progressHandler
+    cancellationToken:(nullable CPDFCompressCancellationToken *)cancellationToken
+               result:(CPDFCompressResult * _Nullable * _Nullable)result
+                error:(NSError * _Nullable * _Nullable)error NS_SWIFT_NOTHROW
+    NS_SWIFT_NAME(compress(to:params:progressHandler:cancellationToken:result:error:));
 
 #pragma mark - Memory Distribution
 
@@ -2511,3 +2534,7 @@ NS_ASSUME_NONNULL_BEGIN
 NS_ASSUME_NONNULL_END
 
 #endif
+
+#import "CPDFDocument+Metadata.h"
+#import "CPDFDocument+Catalog.h"
+#import "CPDFDocument+Canvas.h"

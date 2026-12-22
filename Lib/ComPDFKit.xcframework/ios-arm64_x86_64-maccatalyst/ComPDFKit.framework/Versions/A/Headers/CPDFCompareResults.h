@@ -55,6 +55,22 @@ typedef NS_ENUM(NSInteger, CPDFCompareResultType) {
 @interface CPDFCompareResults : NSObject
 
 /**
+ * Gets the 0-based page index in the old document that this result was produced for.
+ *
+ * @discussion -1 when the old document has no page in this pair (a page that only exists in the new
+ * document, see CPDFComparePagePair).
+ */
+- (NSInteger)oldPageIndex;
+
+/**
+ * Gets the 0-based page index in the new document that this result was produced for.
+ *
+ * @discussion -1 when the new document has no page in this pair (a page that only exists in the old
+ * document, see CPDFComparePagePair).
+ */
+- (NSInteger)newPageIndex;
+
+/**
  * Gets an array of results for all text compared in the document version.
  */
 - (NSArray <CPDFCompareResult *>*)textResults;

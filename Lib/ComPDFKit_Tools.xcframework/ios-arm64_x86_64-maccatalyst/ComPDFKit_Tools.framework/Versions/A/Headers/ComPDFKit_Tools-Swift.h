@@ -898,6 +898,23 @@ SWIFT_CLASS("_TtC15ComPDFKit_Tools21CPDFPageIndicatorView")
 - (nonnull instancetype)initWithFrame:(CGRect)frame SWIFT_UNAVAILABLE;
 @end
 
+/// Picks one image from the photo library with <code>PHPickerViewController</code> and hands it back
+/// as a local file.
+/// <code>UIImagePickerController(.photoLibrary)</code> takes about 3 s to appear on recent iOS versions,
+/// PHPicker about 0.7 s. PHPicker runs out of process and needs no photo library permission.
+/// The picked file is copied into a private temporary folder. The caller owns that copy and
+/// should remove it with <code>removeTemporaryFile(_:)</code> once it has been consumed (the SDK reads
+/// image files synchronously, so right after the insert/replace call returns).
+SWIFT_CLASS("_TtC15ComPDFKit_Tools15CPDFPhotoPicker")
+@interface CPDFPhotoPicker : NSObject
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+@interface CPDFPhotoPicker (SWIFT_EXTENSION(ComPDFKit_Tools)) <UIAdaptivePresentationControllerDelegate>
+- (void)presentationControllerDidDismiss:(UIPresentationController * _Nonnull)presentationController;
+@end
+
 SWIFT_CLASS("_TtC15ComPDFKit_Tools11CPDFPopMenu")
 @interface CPDFPopMenu : UIView
 - (nullable instancetype)initWithCoder:(NSCoder * _Nonnull)aDecoder SWIFT_UNAVAILABLE;
@@ -2264,6 +2281,23 @@ SWIFT_CLASS("_TtC15ComPDFKit_Tools21CPDFPageIndicatorView")
 - (void)layoutSubviews;
 - (void)showPageNumIndicator;
 - (nonnull instancetype)initWithFrame:(CGRect)frame SWIFT_UNAVAILABLE;
+@end
+
+/// Picks one image from the photo library with <code>PHPickerViewController</code> and hands it back
+/// as a local file.
+/// <code>UIImagePickerController(.photoLibrary)</code> takes about 3 s to appear on recent iOS versions,
+/// PHPicker about 0.7 s. PHPicker runs out of process and needs no photo library permission.
+/// The picked file is copied into a private temporary folder. The caller owns that copy and
+/// should remove it with <code>removeTemporaryFile(_:)</code> once it has been consumed (the SDK reads
+/// image files synchronously, so right after the insert/replace call returns).
+SWIFT_CLASS("_TtC15ComPDFKit_Tools15CPDFPhotoPicker")
+@interface CPDFPhotoPicker : NSObject
+- (nonnull instancetype)init SWIFT_UNAVAILABLE;
++ (nonnull instancetype)new SWIFT_UNAVAILABLE_MSG("-init is unavailable");
+@end
+
+@interface CPDFPhotoPicker (SWIFT_EXTENSION(ComPDFKit_Tools)) <UIAdaptivePresentationControllerDelegate>
+- (void)presentationControllerDidDismiss:(UIPresentationController * _Nonnull)presentationController;
 @end
 
 SWIFT_CLASS("_TtC15ComPDFKit_Tools11CPDFPopMenu")

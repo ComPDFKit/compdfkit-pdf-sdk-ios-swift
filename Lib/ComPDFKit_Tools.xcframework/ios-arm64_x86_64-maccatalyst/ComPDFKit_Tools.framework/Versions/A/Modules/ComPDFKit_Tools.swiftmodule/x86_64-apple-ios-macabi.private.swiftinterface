@@ -7,10 +7,13 @@ import AVFoundation
 import AppKit
 import ComPDFKit
 @_exported import ComPDFKit_Tools
+import Darwin
 import DeveloperToolsSupport
 import Foundation
+import ImageIO
 import MobileCoreServices
 import ObjectiveC
+import PhotosUI
 import Swift
 import SwiftUI
 import UIKit
@@ -813,7 +816,10 @@ public protocol CPDFCustomMenuReporting : AnyObject {
   @_Concurrency::MainActor @preconcurrency public var pageIndicatorView: ComPDFKit_Tools::CPDFPageIndicatorView?
   @_Concurrency::MainActor @preconcurrency weak public var parentVC: UIKit::UIViewController?
   @_Concurrency::MainActor @preconcurrency public var configuration: ComPDFKit_Tools::CPDFConfiguration?
-  @_Concurrency::MainActor @preconcurrency public var addAnnotation: ComPDFKit::CPDFAnnotation?
+  @_Concurrency::MainActor @preconcurrency public var addAnnotation: ComPDFKit::CPDFAnnotation? {
+    get
+    set
+  }
   @_Concurrency::MainActor @preconcurrency public var rotateIcon: UIKit::UIImage?
   @_Concurrency::MainActor @preconcurrency public var dragDotIcon: UIKit::UIImage?
   @_Concurrency::MainActor @preconcurrency public var formPreLineWidth: CoreFoundation::CGFloat
@@ -1049,6 +1055,21 @@ extension UIKit::UIApplication {
   @_Concurrency::MainActor @preconcurrency public static func presentedViewController() -> UIKit::UIViewController?
   @_Concurrency::MainActor @preconcurrency public func presentedViewController() -> UIKit::UIViewController?
 }
+@objc @_hasMissingDesignatedInitializers final public class CPDFPhotoPicker : ObjectiveC::NSObject {
+  public static func present(from presenter: UIKit::UIViewController?, completion: @escaping (Foundation::URL?) -> Swift::Void)
+  public static func removeTemporaryFile(_ url: Foundation::URL?)
+  public static var temporaryFolder: Foundation::URL {
+    get
+  }
+  public static func loadImageFile(from provider: Foundation::NSItemProvider, completion: @escaping (Foundation::URL?) -> Swift::Void)
+  @objc deinit
+}
+extension ComPDFKit_Tools::CPDFPhotoPicker : PhotosUI::PHPickerViewControllerDelegate {
+  @_Concurrency::MainActor @preconcurrency final public func picker(_ picker: PhotosUI::PHPickerViewController, didFinishPicking results: [PhotosUI::PHPickerResult])
+}
+extension ComPDFKit_Tools::CPDFPhotoPicker : UIKit::UIAdaptivePresentationControllerDelegate {
+  @_Concurrency::MainActor @preconcurrency @objc final public func presentationControllerDidDismiss(_ presentationController: UIKit::UIPresentationController)
+}
 public enum CPDFFormToolbarSelectedIndex : Swift::Int {
   case none
   case text
@@ -1282,6 +1303,7 @@ public enum CPDFAnnotationPropertieType : Swift::Int {
 }
 extension ComPDFKit_Tools::CPDFListView {
   @_Concurrency::MainActor @preconcurrency @objc override dynamic public func menuItemsEditing(at point: CoreFoundation::CGPoint, for page: ComPDFKit::CPDFPage) -> [UIKit::UIMenuItem]?
+  @_Concurrency::MainActor @preconcurrency public func insertOrReplacePickedImage(atPath path: Swift::String)
   @_Concurrency::MainActor @preconcurrency @objc dynamic public func imagePickerController(_ picker: UIKit::UIImagePickerController, didFinishPickingMediaWithInfo info: [UIKit::UIImagePickerController.UIKit::InfoKey : Any])
 }
 extension Foundation::UserDefaults {

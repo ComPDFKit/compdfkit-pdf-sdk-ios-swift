@@ -48,7 +48,7 @@ typedef NS_ENUM(int, CPDF_OPTIMIZE_FLAG) {
     CPDFOPTIMIZE_FLAG_RMSEARCHINDEX = 1<<30,                 // Abandon search index
 };
 
-typedef NS_ENUM(unsigned char,CPDF_COMP_ALG) {
+typedef NS_ENUM(uint8_t, CPDF_COMP_ALG) {
     CPDFCOMP_ALG_JPEG2000 = 1,
     CPDFCOMP_ALG_JPEG = 2,
     CPDFCOMP_ALG_JBIG2 = 3,
@@ -376,8 +376,15 @@ typedef NSArray<NSValue *> * _Nullable (^CPDFMrcRegionProvider)(NSUInteger pageI
 
 @end
 
+/// A one-way, thread-safe cancellation request for a compression operation.
+/// Use a new token for each operation.
+@interface CPDFCompressCancellationToken : NSObject
+- (void)cancel;
+@property (atomic,readonly,getter=isCancelled) BOOL cancelled;
+@end
+
 /**
- * Outcome details of -[CPDFDocument compressToURL:params:result:error:].
+ * Outcome details of CPDFDocument's compressToURL methods.
  */
 @interface CPDFCompressResult : NSObject
 
@@ -398,8 +405,7 @@ typedef NSArray<NSValue *> * _Nullable (^CPDFMrcRegionProvider)(NSUInteger pageI
 @property (nonatomic,readonly) BOOL mrcOptionsAdjusted;
 
 /**
- * YES if the core reported the operation as cancelled. The compress entry point offers no way to
- * cancel, so this is normally NO.
+ * YES if cancellation was observed before the compressed output was published.
  */
 @property (nonatomic,readonly) BOOL cancelled;
 

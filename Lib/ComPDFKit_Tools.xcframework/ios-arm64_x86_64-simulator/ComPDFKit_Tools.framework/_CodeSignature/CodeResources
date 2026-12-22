@@ -34,7 +34,7 @@
 		</data>
 		<key>Headers/ComPDFKit_Tools-Swift.h</key>
 		<data>
-		k+sCB1SZ7bihwR0CmLSwSDvoz7g=
+		F9Mc0ox33/7wWGXoZTLz8QHULFY=
 		</data>
 		<key>Headers/ComPDFKit_Tools.h</key>
 		<data>
@@ -42,47 +42,47 @@
 		</data>
 		<key>Info.plist</key>
 		<data>
-		oOnu3NyQjQUdsgsWjsJ2IAtvjqc=
+		GJOD+jKiv8Rek0lQ7pzug8VjDqs=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.abi.json</key>
 		<data>
-		bI129Fdg1cx1vX97f0XY1bvD85I=
+		mfLjoFWzdKn9i/sm6gunDiHAQNc=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		oRC4JT/BZLgsVnBxauDiemUAMNU=
+		Kieax0VoFY/Z3+NckxMptqZNM8k=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		JFmlB3Aq4MeCHYqCPfYWc7bgUDM=
+		5fTrCk6LnPHQU2wQt39gi+VeV6k=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		oRC4JT/BZLgsVnBxauDiemUAMNU=
+		Kieax0VoFY/Z3+NckxMptqZNM8k=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		v+DwdcJ3Zp8Q3xh6ceNdLOfiv5Q=
+		fRCSqVnFBfPi18Fg0Xyt3ebB7XE=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<data>
-		bI129Fdg1cx1vX97f0XY1bvD85I=
+		mfLjoFWzdKn9i/sm6gunDiHAQNc=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<data>
-		7cVX11xuBnXcjIELnJuav/iva7g=
+		yL2E4+4HCKvQ/dTKxuL74NcWFQ4=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<data>
-		wHykLI/u5VP4fyh99GU3DrA7GAw=
+		0BrRomr1HDLdpkCBVHS7XfzcWvk=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<data>
-		7cVX11xuBnXcjIELnJuav/iva7g=
+		yL2E4+4HCKvQ/dTKxuL74NcWFQ4=
 		</data>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<data>
-		5iPtcGQcMBe3mNmRf6WIY3FWa00=
+		l3t2s7zw9Y+m+v6eG7xons/F9Gw=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -144,7 +144,7 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			sxeThIrUyZnPei9MItKl5FldBxzsg40k+tj6uv+8KFw=
+			fKusN93PpYwJFMDQOzzKU7R3i0dmRPWXHKqEINgLL0w=
 			</data>
 		</dict>
 		<key>Headers/ComPDFKit_Tools.h</key>
@@ -158,70 +158,70 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			NQUZTi+TWHSG22A08BTFfzyYCv3LB0GsAH/YnzHyngk=
+			DT6b5O9Jf79RGymTqMokhlhZLvvqtluCcY6fSdPFi9g=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			UibXmzIxhPogoS6UQcI9p9za7bAo/i679JIAVliiFa4=
+			Wi1Xv8BlnNXrue3HYz23HTIYCfxjqPK2xc57k/0H5ME=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			BLGm4tPTVAZp+buby5wUH8yTAFFb1Pu9W/xfaC0eNkk=
+			LU4tjFv7YmESPfcvrs4fNVoAdzIODJkBbPI9pJ6YFLY=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			UibXmzIxhPogoS6UQcI9p9za7bAo/i679JIAVliiFa4=
+			Wi1Xv8BlnNXrue3HYz23HTIYCfxjqPK2xc57k/0H5ME=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/arm64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			oBCM6nd/yJ26MZvYpESSufgvMJS8+pD3K7z4LPBlbdo=
+			NUI99AWFfJ6qRPlT9hMYk+g8hqetdMz//N0b3y5UFrw=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.abi.json</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			NQUZTi+TWHSG22A08BTFfzyYCv3LB0GsAH/YnzHyngk=
+			DT6b5O9Jf79RGymTqMokhlhZLvvqtluCcY6fSdPFi9g=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.private.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			lW7HopB7QSBRDMJ3gowJF5PX/Edmzrpk37//tu+mzxc=
+			BMZqQHg86SKDxXbFS7znJKDHM1hRybGTofpBI4YHZLM=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.swiftdoc</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			4vtvzTgAngRxZzXXcnSMwjSjJ0H/Y/OTriDDi2MqGKY=
+			BVPBAOJZ0N1xpPZm5+yZ0FJwPmnYB5VvNqu9NCuXsPM=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.swiftinterface</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			lW7HopB7QSBRDMJ3gowJF5PX/Edmzrpk37//tu+mzxc=
+			BMZqQHg86SKDxXbFS7znJKDHM1hRybGTofpBI4YHZLM=
 			</data>
 		</dict>
 		<key>Modules/ComPDFKit_Tools.swiftmodule/x86_64-apple-ios-simulator.swiftmodule</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			QvwyrUeyNnpXzAUNiew4eoXtWxVnncCQg0WqtWhko5E=
+			PEGDx27Et7SfVAPRR+I9EAS0/xkVfs79UedsVKUlJQM=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>
