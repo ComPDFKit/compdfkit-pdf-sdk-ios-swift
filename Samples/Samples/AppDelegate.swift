@@ -50,7 +50,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 if let typeDic = license["type"] as? NSDictionary {
                     
                     if let type = typeDic["text"] as? String, type == "online" {
-                        readLicenseDic(license, isOnline: true)
+                        CPDFKit.verify(withPath: xmlFliePath) { code, message in
+                            print("Code: \(code), Message:\(String(describing: message))")
+                        }
                     } else if let type = typeDic["text"] as? String, type == "offline" {
                         readLicenseDic(license, isOnline: false)
                     }
@@ -70,13 +72,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func readLicenseDic(_ license: NSDictionary, isOnline: Bool) {
         if let keysDic = license["key"] as? NSDictionary {
             if let key = keysDic["text"] as? String {
-                if isOnline {
-                    CPDFKit.verify(withOnlineLicense: key) { code, message in
-                        print("Code: \(code), Message:\(String(describing: message))")
-                    }
-                } else {
-                    CPDFKit.verify(withKey: key)
-                }
+                CPDFKit.verify(withKey: key)
             } else {
                 print("License key can not be empty.")
             }
@@ -101,29 +97,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             try? FileManager.default.createDirectory(atPath: documentFolder, withIntermediateDirectories: true, attributes: nil)
         }
 
-        let documentURL1 = URL(fileURLWithPath: documentFolder).appendingPathComponent((filePathTest1 as NSString?)?.lastPathComponent ?? "")
-
-        if !FileManager.default.fileExists(atPath: documentURL1.path) {
-            try? FileManager.default.copyItem(at: URL(fileURLWithPath: filePathTest1 ?? ""), to: documentURL1)
-        }
-        
-        let documentURL2 = URL(fileURLWithPath: documentFolder).appendingPathComponent((filePathTest2 as NSString?)?.lastPathComponent ?? "")
-
-        if !FileManager.default.fileExists(atPath: documentURL2.path) {
-            try? FileManager.default.copyItem(at: URL(fileURLWithPath: filePathTest2 ?? ""), to: documentURL2)
-        }
-        
-        let documentURL3 = URL(fileURLWithPath: documentFolder).appendingPathComponent((filePathTest3 as NSString?)?.lastPathComponent ?? "")
-
-        if !FileManager.default.fileExists(atPath: documentURL3.path) {
-            try? FileManager.default.copyItem(at: URL(fileURLWithPath: filePathTest3 ?? ""), to: documentURL3)
-        }
-        
-        let documentURL4 = URL(fileURLWithPath: documentFolder).appendingPathComponent((filePathTest4 as NSString?)?.lastPathComponent ?? "")
-
-        if !FileManager.default.fileExists(atPath: documentURL4.path) {
-            try? FileManager.default.copyItem(at: URL(fileURLWithPath: filePathTest4 ?? ""), to: documentURL4)
-        }
+        // Refresh the working copies on every launch. Keeping a copy from an earlier install would
+        // leave samples running on an outdated file after the bundled test documents change.
+        let documentURL1 = copyBundledFile(filePathTest1, to: documentFolder)
+        let documentURL2 = copyBundledFile(filePathTest2, to: documentFolder)
+        let documentURL3 = copyBundledFile(filePathTest3, to: documentFolder)
+        let documentURL4 = copyBundledFile(filePathTest4, to: documentFolder)
 
         let viewVC = CSamplesFuctionViewController(filePaths: [documentURL1.path,documentURL2.path,documentURL3.path,documentURL4.path], password: nil)
         let navController = UINavigationController(rootViewController: viewVC)
@@ -133,6 +112,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
     
     
+
+    /// Copies a bundled file into `folder`, replacing any copy left by a previous launch or install.
+    func copyBundledFile(_ sourcePath: String?, to folder: String) -> URL {
+        let destinationURL = URL(fileURLWithPath: folder).appendingPathComponent((sourcePath as NSString?)?.lastPathComponent ?? "")
+        guard let sourcePath = sourcePath else {
+            return destinationURL
+        }
+        if FileManager.default.fileExists(atPath: destinationURL.path) {
+            try? FileManager.default.removeItem(at: destinationURL)
+        }
+        try? FileManager.default.copyItem(at: URL(fileURLWithPath: sourcePath), to: destinationURL)
+        return destinationURL
+    }
 
     // MARK: UISceneSession Lifecycle
     @available(iOS 13.0, *)

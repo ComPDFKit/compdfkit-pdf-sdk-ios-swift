@@ -101,6 +101,8 @@
 "A5(5.83x 8.27)" = "A5 (5.83\" × 8.27\")";
 "Page Orientation" = "Orientación de página";
 "OK" = "Aceptar";
+"Loading photo…" = "Cargando foto…";
+"Couldn’t load the photo. Please select it again or choose another photo." = "No se pudo cargar la foto. Vuelve a seleccionarla o elige otra foto.";
 "ComPDFKit_Viewer_Sample_File.pdf" = "ComPDFKit_Viewer_Sample_File.pdf";
 "ComPDFKit_Annotations_Sample_File.pdf" = "ComPDFKit_Annotations_Sample_File.pdf";
 "ComPDFKit_Forms_Sample_File.pdf" = "ComPDFKit_Forms_Sample_File.pdf";
@@ -434,6 +436,8 @@
 "The signature is invalid." = "La firma no es válida.";
 "The signature is valid." = "La firma es válida.";
 "The document has not been modified since this signature was applied." = "El documento no se ha modificado desde que se aplicó esta firma.";
+"The signature includes an embedded timestamp" = "La firma incluye una marca de tiempo incrustada";
+"LTV is enabled for this signature" = "LTV está habilitado para esta firma";
 "The document has been altered or corrupted since it was signed by the current user." = "El documento fue alterado o dañado desde que lo firmó el usuario actual.";
 "View Certificate" = "Ver certificado";
 "Certificate Viewer" = "Visor de certificados";
@@ -564,3 +568,10 @@
 "Compressing" = "Comprimiendo";
 "Incorrect password, please try again." = "Contraseña incorrecta. Inténtelo nuevamente.";
 "Compressed successfully!" = "Comprimido correctamente.";
+
+"Original" = "Original";
+"Choose" = "Elegir";
+"The camera is unavailable. Choose a photo from your album instead." = "La cámara no está disponible. Elige una foto de tu álbum.";
+"Allow camera access in Settings to take a photo." = "Permite el acceso a la cámara en Configuración para tomar una foto.";
+"This photo is too large to process. Choose a smaller photo." = "La foto es demasiado grande para procesarla. Elige una foto más pequeña.";
+"Couldn’t save the image stamp. Please try again." = "No se pudo guardar el sello de imagen. Vuelve a intentarlo.";

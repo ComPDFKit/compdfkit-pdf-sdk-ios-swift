@@ -14,6 +14,7 @@ import UIKit
 import ComPDFKit
 import ComPDFKit_Tools
 
+
 @objc protocol CHomeInsertPageViewControllerDelegate: AnyObject {
     @objc optional func homeInsertPageViewController(_ homeInsertPageViewController: CHomeInsertPageViewController, URL url:URL)
 }
@@ -43,10 +44,12 @@ class CHomeInsertPageViewController: UIViewController,UITableViewDelegate,UITabl
         
         self.title = NSLocalizedString("Create a New File", comment: "")
         
-        let creatBarItem = UIBarButtonItem(title: NSLocalizedString("OK", comment: ""), style: .done, target: self, action:  #selector(buttonItemClick_Create(_:)))
+        // Keep bold .done text before iOS 26; use .plain on iOS 26+ where .done renders as a filled prominent button.
+        let textBarItemStyle: UIBarButtonItem.Style = { if #available(iOS 26.0, *) { return .plain } else { return .done } }()
+        let creatBarItem = UIBarButtonItem(title: NSLocalizedString("OK", comment: ""), style: textBarItemStyle, target: self, action:  #selector(buttonItemClick_Create(_:)))
         self.navigationItem.rightBarButtonItems = [creatBarItem]
         
-        let closeBarItem = UIBarButtonItem(title: NSLocalizedString("Cancel", comment: ""), style: .done, target: self, action:  #selector(buttonItemClick_Close(_:)))
+        let closeBarItem = UIBarButtonItem(title: NSLocalizedString("Cancel", comment: ""), style: textBarItemStyle, target: self, action:  #selector(buttonItemClick_Close(_:)))
         self.navigationItem.leftBarButtonItems = [closeBarItem]
         
         tabview = UITableView.init(frame: self.view.bounds, style: .plain)

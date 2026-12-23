@@ -107,6 +107,8 @@
 "A5(5.83x 8.27)" = "A5(5.83\"x 8.27\")";
 "Page Orientation" = "Page Orientation";
 "OK" = "OK";
+"Loading photo…" = "Loading photo…";
+"Couldn’t load the photo. Please select it again or choose another photo." = "Couldn’t load the photo. Please select it again or choose another photo.";
 "ComPDFKit_Viewer_Sample_File.pdf" = "ComPDFKit_Viewer_Sample_File.pdf";
 "ComPDFKit_Annotations_Sample_File.pdf" = "ComPDFKit_Annotations_Sample_File.pdf";
 "ComPDFKit_Forms_Sample_File.pdf" = "ComPDFKit_Forms_Sample_File.pdf";
@@ -453,6 +455,8 @@
 "The signature is invalid." = "The signature is invalid.";
 "The signature is valid." = "The signature is valid.";
 "The document has not been modified since this signature was applied." = "The document has not been modified since this signature was applied.";
+"The signature includes an embedded timestamp" = "The signature includes an embedded timestamp";
+"LTV is enabled for this signature" = "LTV is enabled for this signature";
 "The document has been altered or corrupted since it was signed by the current user." = "The document has been altered or corrupted since it was signed by the current user.";
 "View Certificate" = "View Certificate";
 "Certificate Viewer" = "Certificate Viewer";
@@ -584,3 +588,10 @@
 "Compressing" = "Compressing";
 "Incorrect password, please try again." = "Incorrect password, please try again.";
 "Compressed successfully!" = "Compressed successfully!";
+
+"Original" = "Original";
+"Choose" = "Choose";
+"The camera is unavailable. Choose a photo from your album instead." = "The camera is unavailable. Choose a photo from your album instead.";
+"Allow camera access in Settings to take a photo." = "Allow camera access in Settings to take a photo.";
+"This photo is too large to process. Choose a smaller photo." = "This photo is too large to process. Choose a smaller photo.";
+"Couldn’t save the image stamp. Please try again." = "Couldn’t save the image stamp. Please try again.";

@@ -1,0 +1,25 @@
+/*
+  InfoPlist.strings
+  PDFViewer-Swift
+
+ //  Copyright © 2014-2026 PDF Technologies, Inc. All Rights Reserved.
+ //
+ //  THIS SOURCE CODE AND ANY ACCOMPANYING DOCUMENTATION ARE PROTECTED BY INTERNATIONAL COPYRIGHT LAW
+ //  AND MAY NOT BE RESOLD OR REDISTRIBUTED. USAGE IS BOUND TO THE ComPDFKit LICENSE AGREEMENT.
+ //  UNAUTHORIZED REPRODUCTION OR DISTRIBUTION IS SUBJECT TO CIVIL AND CRIMINAL PENALTIES.
+ //  This notice may not be removed from this file.
+ //
+
+*/
+
+// Privacy Settings
+NSPhotoLibraryUsageDescription = "写真からスキャンを作成できるように、写真へのアクセスを許可してください。";
+NSCameraUsageDescription = "カメラでスキャンを作成できるように、カメラへのアクセスを許可してください。";
+NSMicrophoneUsageDescription = "この機能をご利用いただくには、お客様の同意が必要です。";
+NSContactsUsageDescription = "この機能をご利用いただくには、お客様の同意が必要です。";
+NSBluetoothPeripheralUsageDescription = "この機能をご利用いただくには、お客様の同意が必要です。";
+NSCalendarsUsageDescription = "この機能をご利用いただくには、お客様の同意が必要です。";
+NSLocationAlwaysUsageDescription = "この機能をご利用いただくには、お客様の同意が必要です。";
+NSLocationWhenInUseUsageDescription = "この機能をご利用いただくには、お客様の同意が必要です。";
+NSPhotoLibraryAddUsageDescription = "写真からスキャンを作成できるように、写真へのアクセスを許可してください。";
+

@@ -31,6 +31,7 @@ enum CSamplesType: Int {
     case pdfRedact
     case encry
     case pdfa
+    case standardValidation
     case flattenedCopy
     case digitalSignature
 }
@@ -62,6 +63,7 @@ class CSamplesFuctionViewController: UIViewController,UITableViewDataSource,UITa
             NSLocalizedString("PDFRedact", comment: ""),
             NSLocalizedString("Encry", comment: ""),
             NSLocalizedString("PDFA", comment: ""),
+            NSLocalizedString("PDF Standard Validation", comment: ""),
             NSLocalizedString("FlattenedCopy", comment: ""),
             NSLocalizedString("DigitalSignature", comment: "")
         ]
@@ -97,7 +99,8 @@ class CSamplesFuctionViewController: UIViewController,UITableViewDataSource,UITa
 
         view.backgroundColor = UIColor.white
     }
-    
+
+
     
     // MARK: - UITableViewDataSource
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -169,11 +172,9 @@ class CSamplesFuctionViewController: UIViewController,UITableViewDataSource,UITa
         case .documentInfo:
             let documentInfoVC = CDocumentInfoViewController(document: document!)
             self.navigationController?.pushViewController(documentInfoVC, animated: true)
-//        case .watermark:
-//            let watermarkVC = CWatermarkViewController(document: document!)
-//            let nav = CNavigationController(rootViewController: watermarkVC)
-//            nav.modalPresentationStyle = .fullScreen
-//            UIApplication.presentedViewController()?.present(nav, animated: true, completion: nil)
+        case .watermark:
+            let watermarkVC = CWatermarkViewController(document: document!)
+            self.navigationController?.pushViewController(watermarkVC, animated: true)
         case .background:
             let backgroundVC = CBackgroundViewController(document: document!)
             self.navigationController?.pushViewController(backgroundVC, animated: true)
@@ -192,6 +193,9 @@ class CSamplesFuctionViewController: UIViewController,UITableViewDataSource,UITa
         case .pdfa:
             let PDFAVC = CPDFAViewController(document: document!)
             self.navigationController?.pushViewController(PDFAVC, animated: true)
+        case .standardValidation:
+            let validationVC = CStandardValidationViewController(document: document!)
+            self.navigationController?.pushViewController(validationVC, animated: true)
         case .flattenedCopy:
             let filePath = self.filePaths?[3] ?? ""
             let url = URL(fileURLWithPath: filePath )

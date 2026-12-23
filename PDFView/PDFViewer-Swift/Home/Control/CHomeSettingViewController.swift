@@ -13,6 +13,7 @@
 import UIKit
 import ComPDFKit
 import ComPDFKit_Tools
+
 import MessageUI
 
 let CPDFFileAuthorKey = "CPDFFileAuthorKey"
@@ -31,7 +32,9 @@ class CHomeSettingViewController: UIViewController,UITableViewDelegate,UITableVi
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        let closeBarItem = UIBarButtonItem(title: NSLocalizedString("Close", comment: ""), style: .done, target: self, action: #selector(buttonItemClick_Close(_:)))
+        // Keep bold .done text before iOS 26; use .plain on iOS 26+ where .done renders as a filled prominent button.
+        let textBarItemStyle: UIBarButtonItem.Style = { if #available(iOS 26.0, *) { return .plain } else { return .done } }()
+        let closeBarItem = UIBarButtonItem(title: NSLocalizedString("Close", comment: ""), style: textBarItemStyle, target: self, action: #selector(buttonItemClick_Close(_:)))
         self.navigationItem.rightBarButtonItems = [closeBarItem]
         
         self.view.backgroundColor = CPDFColorUtils.CViewBackgroundColor()

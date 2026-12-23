@@ -103,6 +103,8 @@
 "A5(5.83x 8.27)" = "A5(148mm x 210mm)";
 "Page Orientation" = "页面方向";
 "OK" = "确定";
+"Loading photo…" = "正在加载照片…";
+"Couldn’t load the photo. Please select it again or choose another photo." = "无法加载照片。请重新选择这张照片，或选择其他照片。";
 "ComPDFKit_Viewer_Sample_File.pdf" = "PDF查看_ComPDFKit_示例文档.pdf";
 "ComPDFKit_Annotations_Sample_File.pdf" = "PDF注释_ComPDFKit_示例文档.pdf";
 "ComPDFKit_Forms_Sample_File.pdf" = "表单功能_ComPDFKit_示例文档.pdf";
@@ -452,6 +454,8 @@
 "The signature is invalid." = "签名无效。";
 "The signature is valid." = "签名有效。";
 "The document has not been modified since this signature was applied." = "自应用此签名以来，文档未被修改。";
+"The signature includes an embedded timestamp" = "此签名包含内嵌时间戳";
+"LTV is enabled for this signature" = "此签名已启用 LTV";
 "The document has been altered or corrupted since it was signed by the current user." = "自当前用户签署文档以来，该文档已被更改或损坏。";
 "View Certificate" = "查看证书";
 "Certificate Viewer" = "证书查看程序";
@@ -582,3 +586,10 @@
 "Compressing" = "正在压缩···";
 "Incorrect password, please try again." = "密码错误，请重试。";
 "Compressed successfully!" = "压缩成功";
+
+"Original" = "原图";
+"Choose" = "选取";
+"The camera is unavailable. Choose a photo from your album instead." = "相机不可用，请从相册选择照片。";
+"Allow camera access in Settings to take a photo." = "请在“设置”中允许访问相机以拍摄照片。";
+"This photo is too large to process. Choose a smaller photo." = "照片过大，无法处理。请选择较小的照片。";
+"Couldn’t save the image stamp. Please try again." = "无法保存图片图章，请重试。";

@@ -14,6 +14,8 @@ import UIKit
 import ComPDFKit
 import ComPDFKit_Tools
 
+import UniformTypeIdentifiers
+
 enum CHomeFeature: Int {
     case viewer = 0
     case annotation
@@ -63,7 +65,8 @@ class CHomeFileListController: UIViewController, UITableViewDelegate, UITableVie
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        let setBarItem = UIBarButtonItem(image: UIImage(named: "CHomeImageSetting", in: Bundle(for: self.classForCoder), compatibleWith: nil), style: .done, target: self, action: #selector(buttonItemClick_Setting(_:)))
+        // .plain keeps an icon-only item unfilled; on iOS 26+ .done renders as a prominent tinted button.
+        let setBarItem = UIBarButtonItem(image: UIImage(named: "CHomeImageSetting", in: Bundle(for: self.classForCoder), compatibleWith: nil), style: .plain, target: self, action: #selector(buttonItemClick_Setting(_:)))
         self.navigationItem.rightBarButtonItems = [setBarItem]
         
         let backItem = UIBarButtonItem(image: UIImage(named: "CPDFViewImageBack", in: Bundle(for: self.classForCoder), compatibleWith: nil), style: .plain, target: self, action: #selector(buttonItemClicked_back(_:)))
@@ -414,8 +417,8 @@ class CHomeFileListController: UIViewController, UITableViewDelegate, UITableVie
     
     @objc func buttonItemClick_Add(_ button: UIButton) {
         let openDocumentAction = UIAlertAction(title: NSLocalizedString("Open Document", comment: ""), style: .default) { _ in
-            let documentTypes = ["com.adobe.pdf"]
-            let documentPickerViewController = UIDocumentPickerViewController(documentTypes: documentTypes, in: .open)
+            let documentTypes: [UTType] = [.pdf]
+            let documentPickerViewController = UIDocumentPickerViewController(forOpeningContentTypes: documentTypes, asCopy: false)
             documentPickerViewController.delegate = self
             self.present(documentPickerViewController, animated: true, completion: nil)
         }
@@ -469,7 +472,7 @@ class CHomeFileListController: UIViewController, UITableViewDelegate, UITableVie
             cell?.thumImage?.image = UIImage(named: "CHomeImagePDFThum", in: Bundle(for: self.classForCoder), compatibleWith: nil)
             
             if let attrib = try? FileManager.default.attributesOfItem(atPath: url.path),
-               let fileSize = attrib[FileAttributeKey.size] as? Float,
+               let fileSize = (attrib[FileAttributeKey.size] as? NSNumber)?.floatValue,
                let fileModDate = attrib[FileAttributeKey.modificationDate] as? Date {
                 
                 let dateFormatter = DateFormatter()

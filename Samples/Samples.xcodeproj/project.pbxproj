@@ -52,6 +52,7 @@
 		F3D8ADFE2AD7D2DB00A70E99 /* CEncryptViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D8ADFD2AD7D2DB00A70E99 /* CEncryptViewController.swift */; };
 		F3EE7EEB2ADCD76800934EC5 /* COutlineViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EE7EEA2ADCD76800934EC5 /* COutlineViewController.swift */; };
 		F3EE7EED2ADCD9B600934EC5 /* CPDFAViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EE7EEC2ADCD9B600934EC5 /* CPDFAViewController.swift */; };
+		AA90DA7B6D80A82579E28411 /* CStandardValidationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75AB27884F7E99ADBC68FA24 /* CStandardValidationViewController.swift */; };
 		F3EE7EEF2ADCDA8600934EC5 /* CPDFPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EE7EEE2ADCDA8600934EC5 /* CPDFPageViewController.swift */; };
 		F3EE7EF12ADCDA9300934EC5 /* CImageExtractViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EE7EF02ADCDA9300934EC5 /* CImageExtractViewController.swift */; };
 		F3EE7EF32ADCDAA100934EC5 /* CPDFToImageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3EE7EF22ADCDAA100934EC5 /* CPDFToImageViewController.swift */; };
@@ -122,6 +123,7 @@
 		F3D8ADFD2AD7D2DB00A70E99 /* CEncryptViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CEncryptViewController.swift; sourceTree = "<group>"; };
 		F3EE7EEA2ADCD76800934EC5 /* COutlineViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = COutlineViewController.swift; sourceTree = "<group>"; };
 		F3EE7EEC2ADCD9B600934EC5 /* CPDFAViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPDFAViewController.swift; sourceTree = "<group>"; };
+		75AB27884F7E99ADBC68FA24 /* CStandardValidationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CStandardValidationViewController.swift; sourceTree = "<group>"; };
 		F3EE7EEE2ADCDA8600934EC5 /* CPDFPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPDFPageViewController.swift; sourceTree = "<group>"; };
 		F3EE7EF02ADCDA9300934EC5 /* CImageExtractViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CImageExtractViewController.swift; sourceTree = "<group>"; };
 		F3EE7EF22ADCDAA100934EC5 /* CPDFToImageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CPDFToImageViewController.swift; sourceTree = "<group>"; };
@@ -264,6 +266,7 @@
 			isa = PBXGroup;
 			children = (
 				F3EE7EEC2ADCD9B600934EC5 /* CPDFAViewController.swift */,
+				75AB27884F7E99ADBC68FA24 /* CStandardValidationViewController.swift */,
 			);
 			path = PDFA;
 			sourceTree = "<group>";
@@ -530,6 +533,7 @@
 				F3640EBC2AD79BAF009D2B6C /* CBookmarkViewController.swift in Sources */,
 				F3EE7EF72ADCDABA00934EC5 /* CTextExtractViewController.swift in Sources */,
 				F3EE7EED2ADCD9B600934EC5 /* CPDFAViewController.swift in Sources */,
+				AA90DA7B6D80A82579E28411 /* CStandardValidationViewController.swift in Sources */,
 				F3CE136E2AD543F4009F5333 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -687,7 +691,7 @@
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -716,7 +720,7 @@
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

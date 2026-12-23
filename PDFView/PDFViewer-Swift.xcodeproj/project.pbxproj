@@ -68,6 +68,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E05FF4197025991EEF8F3313 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Main.strings; sourceTree = "<group>"; };
+		E3B47192E01CA86854429BE8 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/LaunchScreen.strings; sourceTree = "<group>"; };
+		FA559B70E30AF82263DF69EF /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7BDAD5D12EA7716F0060A879 /* es-419 */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-419"; path = "es-419.lproj/Main.strings"; sourceTree = "<group>"; };
 		7BDAD5D22EA771700060A879 /* es-419 */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-419"; path = "es-419.lproj/LaunchScreen.strings"; sourceTree = "<group>"; };
 		7BDAD5D32EA7717E0060A879 /* es-419 */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "es-419"; path = "es-419.lproj/Localizable.strings"; sourceTree = "<group>"; };
@@ -289,6 +292,7 @@
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+				ja,
 				en,
 				Base,
 				"zh-Hans",
@@ -367,6 +371,7 @@
 		F3A6E9EC2A89B53000280D06 /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
+				E05FF4197025991EEF8F3313 /* ja */,
 				F3A6E9ED2A89B53000280D06 /* Base */,
 				7BDAD5D12EA7716F0060A879 /* es-419 */,
 			);
@@ -376,6 +381,7 @@
 		F3A6E9F12A89B53100280D06 /* LaunchScreen.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
+				E3B47192E01CA86854429BE8 /* ja */,
 				F3A6E9F22A89B53100280D06 /* Base */,
 				7BDAD5D22EA771700060A879 /* es-419 */,
 			);
@@ -385,6 +391,7 @@
 		F3B076FA2B073B0800E32ECA /* Localizable.strings */ = {
 			isa = PBXVariantGroup;
 			children = (
+				FA559B70E30AF82263DF69EF /* ja */,
 				F3B076F92B073B0800E32ECA /* en */,
 				F3B076FB2B073B1300E32ECA /* zh-Hans */,
 				7BDAD5D32EA7717E0060A879 /* es-419 */,
@@ -543,7 +550,7 @@
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -591,7 +598,7 @@
 				INFOPLIST_KEY_UIMainStoryboardFile = Main;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 10.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

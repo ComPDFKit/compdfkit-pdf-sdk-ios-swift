@@ -11,8 +11,10 @@
 //
 
 import UIKit
-import ComPDFKit_Tools
+
 import ComPDFKit
+import ComPDFKit_Tools
+import UniformTypeIdentifiers
 
 class CHomeViewController: UIViewController,UITableViewDelegate,UITableViewDataSource, UIDocumentPickerDelegate, CPDFViewBaseControllerDelete,CPDFCompressViewControllerDelegate {
     
@@ -104,7 +106,8 @@ class CHomeViewController: UIViewController,UITableViewDelegate,UITableViewDataS
         
         self.title = NSLocalizedString("ComPDFKit Demo for iOS", comment: "")
         
-        let setBarItem = UIBarButtonItem(image: UIImage(named: "CHomeImageSetting", in: Bundle(for: self.classForCoder), compatibleWith: nil), style: .done, target: self, action: #selector(buttonItemClick_Setting(_:)))
+        // .plain keeps an icon-only item unfilled; on iOS 26+ .done renders as a prominent tinted button.
+        let setBarItem = UIBarButtonItem(image: UIImage(named: "CHomeImageSetting", in: Bundle(for: self.classForCoder), compatibleWith: nil), style: .plain, target: self, action: #selector(buttonItemClick_Setting(_:)))
         self.navigationItem.rightBarButtonItems = [setBarItem]
         
         tabview = UITableView.init(frame: self.view.bounds, style: .plain)
@@ -210,7 +213,7 @@ class CHomeViewController: UIViewController,UITableViewDelegate,UITableViewDataS
             let documentURL = URL(fileURLWithPath: documentFolder).appendingPathComponent((filePath as NSString?)?.lastPathComponent ?? "")
             
             if let attrib = try? FileManager.default.attributesOfItem(atPath: documentURL.path),
-               let fileSize = attrib[FileAttributeKey.size] as? Float,
+               let fileSize = (attrib[FileAttributeKey.size] as? NSNumber)?.floatValue,
                let fileModDate = attrib[FileAttributeKey.modificationDate] as? Date {
                 
                 let dateFormatter = DateFormatter()
@@ -245,6 +248,7 @@ class CHomeViewController: UIViewController,UITableViewDelegate,UITableViewDataS
     // MARK: - UITableViewDelegate
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: false)
+
         if(indexPath.section == 1) {
             let filePath = Bundle.main.path(forResource: self.fileArrays[indexPath.row], ofType: "pdf")
             let documentFolder = SAMPLESFOLDER
@@ -252,7 +256,6 @@ class CHomeViewController: UIViewController,UITableViewDelegate,UITableViewDataS
             let documentURL = URL(fileURLWithPath: documentFolder).appendingPathComponent((filePath as NSString?)?.lastPathComponent ?? "")
             
             let configuration = CPDFConfiguration()
-            
             let pdfViewController = CPDFViewController(filePath: documentURL.path, password: nil, configuration: configuration)
             let navController = CNavigationController(rootViewController: pdfViewController)
             pdfViewController.delegate = self
@@ -331,8 +334,8 @@ class CHomeViewController: UIViewController,UITableViewDelegate,UITableViewDataS
     // MARK: - Private Methods
     
     private  func openCompressPDF() {
-        let documentTypes = ["com.adobe.pdf"]
-        let documentPickerViewController = UIDocumentPickerViewController(documentTypes: documentTypes, in: .open)
+        let documentTypes: [UTType] = [.pdf]
+        let documentPickerViewController = UIDocumentPickerViewController(forOpeningContentTypes: documentTypes, asCopy: false)
         documentPickerViewController.delegate = self
         UIApplication.presentedViewController()?.present(documentPickerViewController, animated: true, completion: nil)
     }

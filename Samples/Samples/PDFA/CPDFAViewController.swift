@@ -14,22 +14,22 @@ import UIKit
 import ComPDFKit
 
 //-----------------------------------------------------------------------------------------
-// The sample code illustrates how to convert PDF to PDFA format,
-// including PDFA1a, PDFA1b using API.
+// The sample code illustrates how to convert PDF to the PDF standards using API,
+// including PDF/A (1a, 1b, 2a, 2u, 2b, 3a, 3u, 3b), PDF/X (1a, 3, 4),
+// PDF/E-1, PDF/UA-1 and PDF/VT (1, 2).
 //-----------------------------------------------------------------------------------------
 
 class CPDFAViewController: CSamplesBaseViewController {
     
     var isRun = false
     var commandLineStr = ""
-    var convertToPDFA1aURL:URL?
-    var convertToPDFA1bURL:URL?
+    var convertedURLs: [URL] = []
 
     override func viewDidLoad() {
         super.viewDidLoad()
 
         // Do any additional setup after loading the view.
-        self.explainLabel.text = NSLocalizedString("This sample shows how to convert PDF to PDFA1a and PDFA1b formats.", comment: "")
+        self.explainLabel.text = NSLocalizedString("This sample shows how to convert PDF to PDF/A, PDF/X, PDF/E, PDF/UA and PDF/VT formats.", comment: "")
         
         self.commandLineTextView.text = ""
         isRun = false
@@ -39,7 +39,7 @@ class CPDFAViewController: CSamplesBaseViewController {
     
     // MARK: - Action
     override func buttonItemClick_openFile(_ sender: Any) {
-        if self.isRun {
+        if self.isRun && !self.convertedURLs.isEmpty {
             let alertController = UIAlertController(title: NSLocalizedString("Choose a file to open...", comment: ""), message: "", preferredStyle: .alert)
             
             if UIDevice.current.userInterfaceIdiom == .pad {
@@ -47,24 +47,15 @@ class CPDFAViewController: CSamplesBaseViewController {
                 alertController.popoverPresentationController?.sourceRect = self.openfileButton.bounds
             }
             
-            let convertToPDFA1aAction = UIAlertAction(title: NSLocalizedString("   ConvertToPDFA1aTest.pdf   ", comment: ""), style: .default) { _ in
-                // Open ConvertToPDFA1aTest.pdf
-                if let url = self.convertToPDFA1aURL {
+            for url in self.convertedURLs {
+                let openAction = UIAlertAction(title: "   \(url.lastPathComponent)   ", style: .default) { _ in
                     self.openFile(with: url)
                 }
-            }
-            
-            let convertToPDFA1bAction = UIAlertAction(title: NSLocalizedString("   ConvertToPDFA1bTest.pdf   ", comment: ""), style: .default) { _ in
-                // Open ConvertToPDFA1bTest.pdf
-                if let url = self.convertToPDFA1bURL {
-                    self.openFile(with:url)
-                }
+                alertController.addAction(openAction)
             }
             
             let cancelAction = UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel, handler: nil)
             
-            alertController.addAction(convertToPDFA1aAction)
-            alertController.addAction(convertToPDFA1bAction)
             alertController.addAction(cancelAction)
             
             present(alertController, animated: false, completion: nil)
@@ -91,10 +82,16 @@ class CPDFAViewController: CSamplesBaseViewController {
     override func buttonItemClick_run(_ sender: Any) {
         if document != nil {
             self.isRun = true
+            self.convertedURLs.removeAll()
             
-            self.commandLineStr += "Running PDFA sample...\n\n"
-            self.convertToPDFA1a(document)
-            self.convertToPDFA1b(document)
+            self.commandLineStr = "Running PDFA sample...\n\n"
+            self.convertToPDFA(document)
+            self.convertToPDFX(document)
+            self.convertToPDFE(document)
+            self.convertToPDFUA(document)
+            self.convertToPDFVT(document)
+            self.convertToInvoice(document)
+            self.convert(document, to: .PDFA, typenum: 2, partType: .pdf_b, useICCData: true, fileName: "ConvertWithICCData")
             self.commandLineStr += "\nDone!\n"
             self.commandLineStr += "-------------------------------------\n"
             
@@ -109,10 +106,60 @@ class CPDFAViewController: CSamplesBaseViewController {
     
     // MARK: - Samples Methods
 
-    func convertToPDFA1a(_ oldDocument: CPDFDocument?) {
+    func convertToPDFA(_ document: CPDFDocument?) {
         commandLineStr += "-------------------------------------\n"
-        commandLineStr += "Samples 1: Convert PDF to PDFA1a format\n"
+        commandLineStr += "Samples 1: Convert PDF to PDF/A format\n"
         
+        // PDF/A-1 supports the a and b parts, PDF/A-2 and PDF/A-3 support the a, u and b parts
+        convert(document, to: .PDFA, typenum: 1, partType: .pdf_a, fileName: "ConvertToPDFA1aTest")
+        convert(document, to: .PDFA, typenum: 1, partType: .pdf_b, fileName: "ConvertToPDFA1bTest")
+        convert(document, to: .PDFA, typenum: 2, partType: .pdf_a, fileName: "ConvertToPDFA2aTest")
+        convert(document, to: .PDFA, typenum: 2, partType: .pdf_u, fileName: "ConvertToPDFA2uTest")
+        convert(document, to: .PDFA, typenum: 2, partType: .pdf_b, fileName: "ConvertToPDFA2bTest")
+        convert(document, to: .PDFA, typenum: 3, partType: .pdf_a, fileName: "ConvertToPDFA3aTest")
+        convert(document, to: .PDFA, typenum: 3, partType: .pdf_u, fileName: "ConvertToPDFA3uTest")
+        convert(document, to: .PDFA, typenum: 3, partType: .pdf_b, fileName: "ConvertToPDFA3bTest")
+    }
+    
+    func convertToPDFX(_ document: CPDFDocument?) {
+        commandLineStr += "-------------------------------------\n"
+        commandLineStr += "Samples 2: Convert PDF to PDF/X format\n"
+        
+        // PDF/X has no conformance part, the level is carried by typenum alone
+        convert(document, to: .PDFX, typenum: 1, partType: .none, fileName: "ConvertToPDFX1aTest")
+        convert(document, to: .PDFX, typenum: 3, partType: .none, fileName: "ConvertToPDFX3Test")
+        convert(document, to: .PDFX, typenum: 4, partType: .none, fileName: "ConvertToPDFX4Test")
+    }
+    
+    func convertToPDFE(_ document: CPDFDocument?) {
+        commandLineStr += "-------------------------------------\n"
+        commandLineStr += "Samples 3: Convert PDF to PDF/E format\n"
+        
+        convert(document, to: .PDFE, typenum: 1, partType: .none, fileName: "ConvertToPDFE1Test")
+    }
+    
+    func convertToPDFUA(_ document: CPDFDocument?) {
+        commandLineStr += "-------------------------------------\n"
+        commandLineStr += "Samples 4: Convert PDF to PDF/UA format\n"
+        
+        // PDF/UA requires a document title and natural language
+        let uaConfig = CPDFUAConfig()
+        uaConfig.title = "ComPDFKit PDF/UA Sample"
+        uaConfig.lauguage = .EN_US
+        
+        convert(document, to: .PDFUA, typenum: 1, partType: .none, uaConfig: uaConfig, fileName: "ConvertToPDFUA1Test")
+    }
+    
+    func convertToPDFVT(_ document: CPDFDocument?) {
+        commandLineStr += "-------------------------------------\n"
+        commandLineStr += "Samples 5: Convert PDF to PDF/VT format\n"
+        
+        convert(document, to: .PDFVT, typenum: 1, partType: .none, fileName: "ConvertToPDFVT1Test")
+        convert(document, to: .PDFVT, typenum: 2, partType: .none, fileName: "ConvertToPDFVT2Test")
+    }
+    
+    func convert(_ document: CPDFDocument?, to format: CPDFStandardFormat, typenum: Int, partType: CPDFPartType, uaConfig: CPDFUAConfig? = nil, invoice: CPDFZUGFeRDConfig? = nil, useICCData: Bool = false, fileName: String) {
+        guard let document = document else { return }
         // Get Sandbox path for saving the PDF File
         let path = NSHomeDirectory().appending("/Documents")
         let writeDirectoryPath = path.appending("/PDFA")
@@ -121,46 +168,47 @@ class CPDFAViewController: CSamplesBaseViewController {
             try? FileManager.default.createDirectory(atPath: writeDirectoryPath, withIntermediateDirectories: true, attributes: nil)
         }
         
-        let writeFilePath = writeDirectoryPath.appending("/ConvertToPDFA1aTest.pdf")
+        let writeFilePath = writeDirectoryPath.appending("/\(fileName).pdf")
         
-        // Save the document in the test PDF file
-        convertToPDFA1aURL = NSURL.fileURL(withPath: writeFilePath)
-        oldDocument?.write(to: convertToPDFA1aURL)
+        // Describe the target standard, e.g. PDF/A-2b is (PDFA, 2, b)
+        let standardMode = CPDFStandardMode()
+        standardMode.format = format
+        standardMode.typenum = typenum
+        standardMode.partType = partType
         
-        // Create a new document for the test PDF file
-        let document = CPDFDocument(url: convertToPDFA1aURL)
-        
-        // Save as PDFA1a format
-        document?.writePDFA(to: convertToPDFA1aURL, with: .pdfa1a)
-        
-        commandLineStr += "Done. Results saved in ConvertToPDFA1aTest.pdf\n\n"
+        // Save as the target standard. Passing nil for iccFilePath uses the built-in profile
+        // (sRGB2014 for PDF/A, CoatedFOGRA39 for PDF/X).
+        do {
+            if useICCData {
+                // nil uses the bundled ICC profile; callers can pass their own ICC Data here.
+                try document.writeStandardPDF(toFilePath: writeFilePath, withType: standardMode, iccData: nil, with: uaConfig, isSaveFontSubset: false)
+            } else {
+                try document.writeStandardPDF(toFilePath: writeFilePath, withType: standardMode, iccFilePath: nil, with: uaConfig, zugferdConfig: invoice, isSaveFontSubset: false)
+            }
+            for warning in document.standardConversionWarnings {
+                commandLineStr += "Warning \(warning.type.rawValue), page \(warning.pageIndex), count \(warning.count): \(warning.message)\n"
+            }
+            convertedURLs.append(URL(fileURLWithPath: writeFilePath))
+            commandLineStr += "Done. Results saved in \(fileName).pdf\n"
+        } catch let error as NSError {
+            commandLineStr += "Failed to convert \(fileName).pdf (error code \(error.code)) \(error.localizedFailureReason ?? "")\n"
+        }
     }
 
-    func convertToPDFA1b(_ oldDocument: CPDFDocument?) {
-        commandLineStr += "-------------------------------------\n"
-        commandLineStr += "Samples 2: Convert PDF to PDFA1b format\n"
-        
-        // Get Sandbox path for saving the PDF File
-        let path = NSHomeDirectory().appending("/Documents")
-        let writeDirectoryPath = path.appending("/PDFA")
-        
-        if !FileManager.default.fileExists(atPath: writeDirectoryPath) {
-            try? FileManager.default.createDirectory(atPath: writeDirectoryPath, withIntermediateDirectories: true, attributes: nil)
-        }
-        
-        let writeFilePath = writeDirectoryPath.appending("/ConvertToPDFA1bTest.pdf")
-        
-        // Save the document in the test PDF file
-        convertToPDFA1bURL = NSURL.fileURL(withPath: writeFilePath)
-        oldDocument?.write(to: convertToPDFA1bURL)
-        
-        // Create a new document for the test PDF file
-        let document = CPDFDocument(url: convertToPDFA1bURL)
-        
-        // Save as PDFA1b format (Note: The provided Objective-C code has a mistake here, it specifies `CPDFTypePDFA1a` instead of `CPDFTypePDFA1b`)
-        document?.writePDFA(to: convertToPDFA1bURL, with: .pdfa1b)
-        
-        commandLineStr += "Done. Results saved in ConvertToPDFA1bTest.pdf\n\n"
+    func convertToInvoice(_ document: CPDFDocument?) {
+        // The SDK embeds caller-supplied CII invoice XML unchanged. This small sample
+        // demonstrates the API; production invoices require complete business data.
+        let xml = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100">
+          <rsm:ExchangedDocumentContext><ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:factur-x.eu:1p0:minimum</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext>
+          <rsm:ExchangedDocument><ram:ID>SAMPLE-001</ram:ID><ram:TypeCode>380</ram:TypeCode></rsm:ExchangedDocument>
+          <rsm:SupplyChainTradeTransaction/>
+        </rsm:CrossIndustryInvoice>
+        """
+        let config = CPDFZUGFeRDConfig(invoiceXMLData: Data(xml.utf8))
+        commandLineStr += "\nFactur-X API example (illustrative invoice XML).\n"
+        convert(document, to: .zugFeRD, typenum: 0, partType: .none, invoice: config, fileName: "ConvertToFacturXTest")
     }
 
     func openFile(with url: URL) {

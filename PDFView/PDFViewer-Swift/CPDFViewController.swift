@@ -16,6 +16,8 @@ import AVFAudio
 import AVFoundation
 import MobileCoreServices
 
+import UniformTypeIdentifiers
+
 open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSoundPlayBarDelegate,CPDFAnnotationBarDelegate,CPDFToolsViewControllerDelegate,CPDFNoteOpenViewControllerDelegate,CPDFEditToolBarDelegate,CPDFSignatureViewControllerDelegate,CPDFKeyboardToolbarDelegate,CPDFDigitalSignatureToolBarDelegate,CImportCertificateViewControllerDelegate,CDigitalTypeSelectViewDelegate
 ,CPDFSigntureVerifyViewControllerDelegate,CSignatureTypeSelectViewDelegate,UINavigationControllerDelegate,UIImagePickerControllerDelegate, CreateCertificateInfoViewControllerDelegate,CPDFAddReplyViewControllerDelegate,CPDFViewReplyViewControllerDelegate {
     
@@ -69,8 +71,12 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         self.initDigitalSignatureBar()
         
         let editConfig = pdfListView?.editingConfig
-        editConfig?.editingBorderWidth = 5.0
-        editConfig?.editingSelectionBorderWidth = 1.0
+        if self.configuration?.eidtDefaultBorderDict["borderWidth"] == nil {
+            editConfig?.editingBorderWidth = 1.0
+        }
+        if self.configuration?.allSelectedBorderDict["borderWidth"] == nil {
+            editConfig?.editingSelectionBorderWidth = 1.0
+        }
         
         if let availableViewModes = self.configuration?.availableViewModes, !availableViewModes.contains(self.configuration?.enterToolModel ?? .viewer), self.configuration?.enterToolModel != .pageEdit {
             self.configuration?.enterToolModel = .viewer
@@ -168,22 +174,57 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
 #endif
     }
     
+    /// Scene-based replacement for the deprecated (iOS 13) UIApplication.statusBarOrientation.
+    /// The orientation is read from the owning window scene, then from a foreground scene.
+    private var currentInterfaceOrientation: UIInterfaceOrientation {
+        var orientation: UIInterfaceOrientation = .unknown
+        let windowScenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = viewIfLoaded?.window?.windowScene
+            ?? windowScenes.first { $0.activationState == .foregroundActive }
+            ?? windowScenes.first { $0.activationState == .foregroundInactive }
+            ?? windowScenes.first
+        if let scene = scene {
+            if #available(iOS 16.0, *) {
+                orientation = scene.effectiveGeometry.interfaceOrientation
+            } else {
+                orientation = scene.interfaceOrientation
+            }
+        }
+        if orientation == .unknown {
+            // No scene orientation available yet: infer from the window or screen aspect ratio.
+            let size = viewIfLoaded?.window?.bounds.size ?? scene?.screen.bounds.size ?? viewIfLoaded?.bounds.size ?? .zero
+            orientation = size.width > size.height ? .landscapeRight : .portrait
+        }
+        return orientation
+    }
+
+    /// Whether to use the landscape layout. Follows the window's actual shape (iPad split view,
+    /// windowed mode, foldable displays) rather than the device orientation; falls back to the
+    /// interface orientation only when the view is not in a window yet.
+    private var isLandscapeLayout: Bool {
+        if let size = viewIfLoaded?.window?.bounds.size, size.width > 0, size.height > 0 {
+            return size.width > size.height
+        }
+        return currentInterfaceOrientation.isLandscape
+    }
+
     public override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         
         if self.popMenu?.superview != nil {
             var menuCout:Float = Float(self.configuration?.showMoreItems.count ?? 0)
-            let interfaceOrientation = UIApplication.shared.statusBarOrientation
-            if interfaceOrientation.isLandscape {
+            if self.isLandscapeLayout {
                 if menuCout > 6.0 {
                     menuCout = 6.5
                 }
             }
-            
+
+            let menuWidth = (self.popMenu?.contentView as? CPDFPopMenuView)?.preferredWidth() ?? 250
+
             if #available(iOS 11.0, *) {
-                self.popMenu?.showMenu(in: CGRect(x: self.view.frame.size.width - self.view.safeAreaInsets.right - 250, y: (self.navigationController?.navigationBar.frame)?.maxY ?? 0, width: 250, height: CGFloat(menuCout * 45) + 20))
+                self.popMenu?.showMenu(in: CGRect(x: self.view.frame.size.width - self.view.safeAreaInsets.right - menuWidth, y: (self.navigationController?.navigationBar.frame)?.maxY ?? 0, width: menuWidth, height: CGFloat(menuCout * 45) + 20))
             } else {
-                self.popMenu?.showMenu(in: CGRect(x: self.view.frame.size.width - 250, y: (self.navigationController?.navigationBar.frame)?.maxY ?? 0, width: 250, height: CGFloat(menuCout * 45) + 20))
+                self.popMenu?.showMenu(in: CGRect(x: self.view.frame.size.width - menuWidth, y: (self.navigationController?.navigationBar.frame)?.maxY ?? 0, width: menuWidth, height: CGFloat(menuCout * 45) + 20))
             }
         }
         
@@ -755,7 +796,9 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         if(self.pdfListView != nil) {
             let botaViewController = CPDFBOTAViewController(customizeWith: self.pdfListView!, navArrays: navArrays)
             botaViewController.delegate = self
-            self.navigationController?.pushViewController(botaViewController, animated: false)
+            let navController = CNavigationController(rootViewController: botaViewController)
+            navController.modalPresentationStyle = .fullScreen
+            UIApplication.presentedViewController()?.present(navController, animated: true, completion: nil)
         }
     }
     
@@ -799,11 +842,29 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
     
     open override func buttonItemClicked_Search(_ button: UIButton?) {
         self.popMenu?.hideMenu()
+        
+        let shouldShowSearchNavigationBar = {
+            guard let configuration = self.configuration else {
+                return false
+            }
+            return configuration.navbarDisplayState == .never || !configuration.mainToolbarVisible
+        }()
+        
+        if shouldShowSearchNavigationBar {
+            self.navigationController?.setNavigationBarHidden(false, animated: false)
+            self.isNavigationBarHidden = false
+        }
+        self.searchToolbar?.alpha = 1.0
+        
         super.buttonItemClicked_Search(button)
         
-        if let configuration = self.configuration, (configuration.navbarDisplayState == .never || !configuration.mainToolbarVisible) {
+        if shouldShowSearchNavigationBar {
             self.navigationController?.setNavigationBarHidden(false, animated: false)
+            self.isNavigationBarHidden = false
         }
+        self.searchToolbar?.alpha = 1.0
+        self.view.setNeedsLayout()
+        self.view.layoutIfNeeded()
         self.annotationBar?.setSearchState(true)
         
         self.toolBar?.isHidden = true
@@ -812,13 +873,37 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
     open override func buttonItemClicked_searchBack(_ button: UIButton?) {
         super.buttonItemClicked_searchBack(button)
         
-        if let configuration = self.configuration, (configuration.navbarDisplayState == .never || !configuration.mainToolbarVisible) {
+        let shouldRestoreHiddenNavigationBar =
+            button != nil || self.functionTypeState != .edit
+        
+        if shouldRestoreHiddenNavigationBar,
+           let configuration = self.configuration,
+           (configuration.navbarDisplayState == .never || !configuration.mainToolbarVisible) {
             self.navigationController?.setNavigationBarHidden(true, animated: false)
         }
         
         self.annotationBar?.setSearchState(false)
-        
-        self.toolBar?.isHidden = false
+
+        switch self.functionTypeState {
+        case .edit:
+            let isHidden = !(self.configuration?.contentEditorToolbarVisible ?? true)
+            self.toolBar?.isHidden = isHidden
+            self.pdfListView?.isHideBottomBar = isHidden
+        case .annotation:
+            let isHidden = !(self.configuration?.annotationToolbarVisible ?? true)
+            self.annotationBar?.isHidden = isHidden
+            self.pdfListView?.isHideBottomBar = isHidden
+        case .form:
+            let isHidden = !(self.configuration?.formToolbarVisible ?? true)
+            self.formBar?.isHidden = isHidden
+            self.pdfListView?.isHideBottomBar = isHidden
+        case .signature:
+            let isHidden = !(self.configuration?.signatureToolbarVisible ?? true)
+            self.digitalSignatureBar?.isHidden = isHidden
+            self.pdfListView?.isHideBottomBar = isHidden
+        case .viewer, .pageEdit:
+            self.pdfListView?.isHideBottomBar = true
+        }
     }
     
     open override func enterThumbnail(_ isOnlyThumbnail: Bool) {
@@ -843,6 +928,10 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         if self.pdfListView != nil {
             let baseVC = CPDFEditViewController(pdfView: self.pdfListView!)
             baseVC.editMode = self.editMode
+            baseVC.dismissCallback = { [weak self] editMode in
+                guard let self = self else { return }
+                self.delegate?.PDFViewBaseControllerEditPropertyDialogDismissed?(self, forEditMode: editMode)
+            }
             
             if (self.editMode == .text || self.editMode == .image) &&
                 self.pdfListView?.editStatus() != CEditingSelectState(rawValue: 0) {
@@ -921,10 +1010,13 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         
         self.addImageRect = rect
         self.addImagePage = page
-        let imagePicker = UIImagePickerController()
-        imagePicker.sourceType = .photoLibrary
-        imagePicker.delegate = self
-        UIApplication.presentedViewController()?.present(imagePicker, animated: true, completion: nil)
+        guard let document = pdfView.document else { return }
+        let pageIndex = document.index(for: page)
+        CPDFPhotoPicker.present(from: UIApplication.presentedViewController()) { [weak self] url in
+            defer { CPDFPhotoPicker.removeTemporaryFile(url) }
+            guard let url = url, self?.pdfListView?.document === document, document.page(at: pageIndex) === page else { return }
+            self?.insertPickedImage(url: url, page: page, target: rect)
+        }
     }
     
     open func pdfEditingViewEditingAreaSelect(_ pdfView: CPDFView, cpdfEditArea editArea: CPDFEditArea, isSelected: Bool) {
@@ -1154,8 +1246,8 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         }
         self.viewDidLayoutSubviews()
         
-        if let configuration = self.configuration, !configuration.mainToolbarVisible {
-            self.navigationController?.navigationBar.isHidden = true
+        if let configuration = self.configuration, !configuration.mainToolbarVisible, self.searchToolbar?.superview == nil {
+            self.navigationController?.setNavigationBarHidden(true, animated: false)
         }
     }
     
@@ -1192,6 +1284,10 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
             noteVC.delegate = self
             noteVC.showViewController(self, inRect: rect)
         }
+    }
+    
+    open override func PDFListViewPerformTapAnnotation(_ pdfListView: CPDFListView, forAnnotation annotation: CPDFAnnotation) {
+        self.delegate?.PDFViewBaseControllerInterceptAnnotationDoAction?(self, forAnnotation: annotation)
     }
     
     open override func PDFListViewPerformFormMenuOptions(_ pdfListView: CPDFListView, forAnnotation annotation: CPDFAnnotation) {
@@ -1343,6 +1439,7 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
             let vc = CPDFSigntureVerifyDetailsViewController()
             let nav = CNavigationController(rootViewController: vc)
             vc.signature = annotation.signature()
+            vc.PDFListView = pdfListView
             UIApplication.presentedViewController()?.present(nav, animated: true, completion: nil)
         } else {
             let type = configuration?.signatureSelectType ?? .manual
@@ -1464,64 +1561,83 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
             self.pdfListView?.setToolModel(.viewer)
         }
         
+        // Check if the toolbar is configured to be hidden; if so, keep it hidden after exiting snip
+        let shouldKeepNavBarHidden: Bool = {
+            if let configuration = self.configuration,
+               (configuration.navbarDisplayState == .never || !configuration.mainToolbarVisible) {
+                return true
+            }
+            return false
+        }()
+        
         if .annotation == functionTypeState {
             if self.isNavigationBarHidden {
-                self.navigationController?.setNavigationBarHidden(false, animated: true)
-                self.isNavigationBarHidden = false
+                if !shouldKeepNavBarHidden {
+                    self.navigationController?.setNavigationBarHidden(false, animated: true)
+                    self.isNavigationBarHidden = false
+                }
                 UIView.animate(withDuration: 0.3) {
-                    var frame = self.annotationBar?.frame ?? CGRect.zero
-                    frame.origin.y = self.view.bounds.size.height - frame.size.height
-                    self.annotationBar?.frame = frame
-                    self.pdfListView?.pageSliderView?.alpha = 1.0
-                    self.annotationBar?.topToolBar?.alpha = 1.0
-                    self.annotationBar?.drawPencilFuncView?.alpha = 1.0
-                    
-                    self.searchToolbar?.alpha = 1.0
-                    
-                    if self.signtureViewController.view.superview != nil {
-                        self.signtureViewController.view?.alpha = 1.0
+                    if !shouldKeepNavBarHidden {
+                        var frame = self.annotationBar?.frame ?? CGRect.zero
+                        frame.origin.y = self.view.bounds.size.height - frame.size.height
+                        self.annotationBar?.frame = frame
+                        self.annotationBar?.topToolBar?.alpha = 1.0
+                        self.annotationBar?.drawPencilFuncView?.alpha = 1.0
+                        self.searchToolbar?.alpha = 1.0
+                        if self.signtureViewController.view.superview != nil {
+                            self.signtureViewController.view?.alpha = 1.0
+                        }
                     }
+                    self.pdfListView?.pageSliderView?.alpha = 1.0
                 }
             }
         } else if(.form == functionTypeState) {
             if self.isNavigationBarHidden {
-                self.navigationController?.setNavigationBarHidden(false, animated: true)
-                self.isNavigationBarHidden = false
+                if !shouldKeepNavBarHidden {
+                    self.navigationController?.setNavigationBarHidden(false, animated: true)
+                    self.isNavigationBarHidden = false
+                }
                 UIView.animate(withDuration: 0.3) {
-                    var frame = self.formBar?.frame ?? CGRect.zero
-                    frame.origin.y = self.view.bounds.size.height - frame.size.height
-                    self.formBar?.frame = frame
-                    self.pdfListView?.pageSliderView?.alpha = 1.0
-                    
-                    self.searchToolbar?.alpha = 1.0
-                    if self.signtureViewController.view.superview != nil {
-                        self.signtureViewController.view?.alpha = 1.0
+                    if !shouldKeepNavBarHidden {
+                        var frame = self.formBar?.frame ?? CGRect.zero
+                        frame.origin.y = self.view.bounds.size.height - frame.size.height
+                        self.formBar?.frame = frame
+                        self.searchToolbar?.alpha = 1.0
+                        if self.signtureViewController.view.superview != nil {
+                            self.signtureViewController.view?.alpha = 1.0
+                        }
                     }
+                    self.pdfListView?.pageSliderView?.alpha = 1.0
                 }
             }
         } else if(.signature == functionTypeState) {
             if self.isNavigationBarHidden {
-                self.navigationController?.setNavigationBarHidden(false, animated: true)
-                self.isNavigationBarHidden = false
-                UIView.animate(withDuration: 0.3) {
-                    var frame = self.digitalSignatureBar?.frame ?? CGRect.zero
-                    frame.origin.y = self.view.bounds.size.height - frame.size.height
-                    self.digitalSignatureBar?.frame = frame
-                    self.pdfListView?.pageSliderView?.alpha = 1.0
-                    
-                    self.signtureViewController.view?.alpha = 1.0
+                if !shouldKeepNavBarHidden {
+                    self.navigationController?.setNavigationBarHidden(false, animated: true)
+                    self.isNavigationBarHidden = false
                 }
-                self.searchToolbar?.alpha = 1.0
-
+                UIView.animate(withDuration: 0.3) {
+                    if !shouldKeepNavBarHidden {
+                        var frame = self.digitalSignatureBar?.frame ?? CGRect.zero
+                        frame.origin.y = self.view.bounds.size.height - frame.size.height
+                        self.digitalSignatureBar?.frame = frame
+                        self.signtureViewController.view?.alpha = 1.0
+                        self.searchToolbar?.alpha = 1.0
+                    }
+                    self.pdfListView?.pageSliderView?.alpha = 1.0
+                }
             }
         } else {
             if self.isNavigationBarHidden {
-                self.isNavigationBarHidden = false
-                self.navigationController?.setNavigationBarHidden(false, animated: true)
+                if !shouldKeepNavBarHidden {
+                    self.isNavigationBarHidden = false
+                    self.navigationController?.setNavigationBarHidden(false, animated: true)
+                }
                 UIView.animate(withDuration: 0.3) {
                     self.pdfListView?.pageSliderView?.alpha = 1.0
-                    self.searchToolbar?.alpha = 1.0
-
+                    if !shouldKeepNavBarHidden {
+                        self.searchToolbar?.alpha = 1.0
+                    }
                 }
             }
         }
@@ -1548,6 +1664,12 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
     
     open override func handleCustomMenuAction(fronView view: Any, payload: [String : Any]) {
         self.delegate?.PDFViewBaseControllerHandleCustomMenuAction?(self, fronView: view, payload: payload)
+    }
+    
+    // MARK: - CPDFFormBarDelegate
+    
+    public func formBarPropertyDialogDismissed(_ formBar: CPDFFormToolBar, forAnnotationMode annotationMode: CPDFViewAnnotationMode) {
+        self.delegate?.PDFViewBaseControllerFormPropertyDialogDismissed?(self, forAnnotationMode: annotationMode)
     }
     
     // MARK: - CPDFEditToolBarDelegate
@@ -1679,6 +1801,18 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         self.delegate?.PDFViewBaseControllerAutoShowAnnotationPicker?(self, forAnnotationMode: CPDFViewAnnotationMode(rawValue: annotationMode) ?? .CPDFViewAnnotationModenone, forAnnotation: nil)
     }
     
+    public func annotationBarDialogDismissed(_ annotationBar: CPDFAnnotationToolBar, forAnnotationMode annotationMode: CPDFViewAnnotationMode) {
+        self.delegate?.PDFViewBaseControllerAnnotationDialogDismissed?(self, forAnnotationMode: annotationMode)
+    }
+
+    public func annotationBarPencilDrawingCompleted(_ annotationBar: CPDFAnnotationToolBar, pageIndex: Int) {
+        self.delegate?.PDFViewBaseControllerPencilDrawingCompleted?(self, pageIndex: pageIndex)
+    }
+
+    public func annotationBarPencilDrawingDiscarded(_ annotationBar: CPDFAnnotationToolBar, pageIndex: Int) {
+        self.delegate?.PDFViewBaseControllerPencilDrawingDiscarded?(self, pageIndex: pageIndex)
+    }
+
     private func exitInkMode() {
         if self.configuration?.navbarDisplayState == .automatic {
             if self.configuration?.mainToolbarVisible == true {
@@ -1758,7 +1892,8 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
                         self.pdfListView?.updateActiveAnnotations(activeAnnotations)
                     }
                 }
-            } else {
+            } else if noteOpenVC.annotation?.cpdf_canEditContents != false {
+                // For non-note annotations "delete" clears the note text, which locked contents forbid.
                 noteOpenVC.annotation?.contents = ""
             }
             
@@ -1789,7 +1924,7 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         guard let page = self.pdfListView?.document.page(at: UInt(CPDFMediaManager.sharedManager.pageNum)) else {
             return
         }
-        let annotation:CPDFSoundAnnotation = CPDFSoundAnnotation(document: self.pdfListView?.document)
+        let annotation:CPDFSoundAnnotation = CPDFSoundAnnotation(page: page, document: self.pdfListView?.document) ?? CPDFSoundAnnotation()
         if ((annotation.setMediaPath(filePath))) {
             var bounds:CGRect = annotation.bounds
             let ptinPoint:CGPoint = CPDFMediaManager.sharedManager.ptInPdf
@@ -1907,13 +2042,17 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
     // MARK: - CPDFBOTAViewControllerDelegate
     
     open override func botaViewControllerDismiss(_ botaViewController: CPDFBOTAViewController) {
+        // 修复 present BOTA 后 pop 回来导航栏显示的问题
+        if let configuration = self.configuration, configuration.navbarDisplayState == .never || configuration.mainToolbarVisible == false {
+            self.navigationController?.setNavigationBarHidden(true, animated: false)
+        }
     }
     
     // MARK: - CPDFSignatureViewControllerDelegate
     
     public func signatureViewControllerDismiss(_ signatureViewController: CPDFSignatureViewController) {
         self.signatureAnnotation = nil;
-        
+        self.delegate?.PDFViewBaseControllerAnnotationDialogDismissed?(self, forAnnotationMode: .signature)
     }
     
     public func signatureViewController(_ signatureViewController: CPDFSignatureViewController, image: UIImage) {
@@ -1927,13 +2066,26 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
     // MARK: - imagePickerDelegate
     
     public func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+        // The picker can report the same pick more than once; only handle the first report,
+        // otherwise the image is inserted twice.
+        guard picker.delegate === self else {
+            return
+        }
+        picker.delegate = nil
+
         var url: URL? = nil
         if #available(iOS 11.0, *) {
             url = info[UIImagePickerController.InfoKey.imageURL] as? URL
         } else {
             url = info[UIImagePickerController.InfoKey.mediaURL] as? URL
         }
+        insertPickedImage(url: url, page: addImagePage, target: addImageRect)
         
+        picker.dismiss(animated: true, completion: nil)
+    }
+
+    /// Inserts the image file at `url` at the position saved by `pdfViewEditingAddImageArea`.
+    private func insertPickedImage(url: URL?, page: CPDFPage?, target: CGRect) {
         var image: UIImage? = nil
         if let urlPath = url?.path {
             image = UIImage(contentsOfFile: urlPath)
@@ -1945,10 +2097,19 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         var scaled_height: CGFloat = 210
         
         if let orientation = image?.imageOrientation, orientation != .up, let originalImage = image {
-            UIGraphicsBeginImageContext(originalImage.size)
-            originalImage.draw(in: CGRect(x: 0, y: 0, width: originalImage.size.width, height: originalImage.size.height))
-            image = UIGraphicsGetImageFromCurrentImageContext()
-            UIGraphicsEndImageContext()
+            // UIGraphicsImageRenderer replacement for UIGraphicsBeginImageContext(size):
+            // scale 1.0, non-opaque, standard (8-bit sRGB) range; no image for an empty size.
+            if originalImage.size.width > 0, originalImage.size.height > 0 {
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1.0
+                format.opaque = false
+                format.preferredRange = .standard
+                image = UIGraphicsImageRenderer(size: originalImage.size, format: format).image { _ in
+                    originalImage.draw(in: CGRect(x: 0, y: 0, width: originalImage.size.width, height: originalImage.size.height))
+                }
+            } else {
+                image = nil
+            }
             
             img_width = image?.size.width ?? 0
             img_height = image?.size.height ?? 0
@@ -1961,10 +2122,8 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
         scaled_height = img_height * scaled
         scaled_width = img_width * scaled
         
-        let rect = CGRect(x: self.addImageRect.origin.x, y: self.addImageRect.origin.y - scaled_height, width: scaled_width, height: scaled_height)
-        self.pdfListView?.createEmptyImage(rect, page: self.addImagePage, path: url?.path)
-        
-        picker.dismiss(animated: true, completion: nil)
+        let rect = CGRect(x: target.origin.x, y: target.origin.y - scaled_height, width: scaled_width, height: scaled_height)
+        self.pdfListView?.createEmptyImage(rect, page: page, path: url?.path)
     }
     
     // MARK: - UIDocumentPickerDelegate
@@ -2048,8 +2207,8 @@ open class CPDFViewController: CPDFViewBaseController,CPDFFormBarDelegate,CPDFSo
     @objc public func CDigitalTypeSelectViewUse(_ digitalTypeSelectView: CDigitalTypeSelectView) {
         DispatchQueue.global(qos: .default).async {
             DispatchQueue.main.async {
-                let documentTypes = [kUTTypePKCS12 as String]
-                self.pkcs12DocumentPickerViewController = UIDocumentPickerViewController(documentTypes: documentTypes, in: .open)
+                let documentTypes: [UTType] = [.pkcs12]
+                self.pkcs12DocumentPickerViewController = UIDocumentPickerViewController(forOpeningContentTypes: documentTypes, asCopy: false)
                 self.pkcs12DocumentPickerViewController?.delegate = self
                 if self.pkcs12DocumentPickerViewController != nil {
                     UIApplication.presentedViewController()?.present(self.pkcs12DocumentPickerViewController!, animated: true, completion: nil)
